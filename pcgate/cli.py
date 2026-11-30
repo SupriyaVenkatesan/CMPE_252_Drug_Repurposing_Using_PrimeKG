@@ -51,6 +51,9 @@ def _split_dir(cfg, setting):
 def _load(cfg, setting, device):
     split = Split.load(_split_dir(cfg, setting))
     graph = build_graph(cfg["paths"]["processed"], split, cfg["data"]).to(device)
+    n_e = sum(int(e.size(1)) for e in graph.edge_index.values())
+    cap = cfg["data"].get("max_in_degree")
+    print(f"[{setting}] message-passing edges: {n_e:,}" + (f" (in-degree cap {cap} per relation)" if cap else ""))
     return split, graph
 
 

@@ -119,8 +119,36 @@ def build_graph(processed_dir: str | Path, split: Split, cfg: dict | None = None
     edge_index[IND] = tr.t().contiguous()            # column i == split.train[i]
     edge_index[REV_IND] = tr.flip(1).t().contiguous()
 
+    # Features (degree counts) come from the FULL graph, so capping changes message passing only.
     x, names = make_features(num_nodes, edge_index, use_ind_feat)
+    if cfg.get("max_in_degree"):
+        edge_index = cap_in_degree(edge_index, int(cfg["max_in_degree"]), int(cfg.get("cap_seed", 0)))
     return GraphBundle(num_nodes, edge_index, x, names, node_names, node_ids)
+
+
+def cap_in_degree(edge_index: dict, k: int, seed: int = 0) -> dict:
+    """Keep at most k incoming edges per (relation, destination node), chosen uniformly at random
+    with a fixed seed: a static per-relation neighbour budget, as in HGT's own sampler.
+
+    Needed because full-graph HGT on PrimeKG (~8.0M directed edges) materialises several
+    [E, hidden] tensors per layer: ~27 GiB of activations at hidden 64, more than a 15 GB T4.
+    The cap is label-free (no leakage), identical for every model and seed, and never touches
+    the training indication edges, whose column order masked_edges() relies on."""
+    rng = np.random.default_rng(seed)
+    out = {}
+    for et in sorted(edge_index):
+        ei = edge_index[et]
+        if et in (IND, REV_IND) or ei.size(1) <= k:
+            out[et] = ei
+            continue
+        dst = ei[1].numpy()
+        order = np.lexsort((rng.random(len(dst)), dst))        # group by destination, random within group
+        d_sorted = dst[order]
+        starts = np.flatnonzero(np.r_[True, d_sorted[1:] != d_sorted[:-1]])
+        rank = np.arange(len(d_sorted)) - np.repeat(starts, np.diff(np.r_[starts, len(d_sorted)]))
+        keep = np.sort(order[rank < k])
+        out[et] = ei[:, torch.from_numpy(keep)].contiguous()
+    return out
 
 
 def make_features(num_nodes: dict, edge_index: dict, use_indication: bool = True):

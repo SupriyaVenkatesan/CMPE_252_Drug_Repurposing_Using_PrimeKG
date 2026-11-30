@@ -159,3 +159,40 @@ def test_gate_statistics():
     # identical weights for every disease a drug is paired with -> zero within-drug variation
     assert within_drug_variation(np.array([[0.2, 0.8], [0.2, 0.8], [0.5, 0.5]]), np.array([0, 0, 1])) == 0.0
     assert within_drug_variation(np.array([[0.2, 0.8], [0.6, 0.4]]), np.array([0, 0])) > 0
+
+# ----------------------------------------------------------------------------- in-degree cap
+from pcgate.data.graph import IND, REV_IND, cap_in_degree
+
+
+def _random_edges(seed=0):
+    g = torch.Generator().manual_seed(seed)
+    ei = {("drug", "drug_drug", "drug"): torch.randint(50, (2, 4000), generator=g),
+          ("gene_protein", "rev_drug_protein", "drug"): torch.randint(50, (2, 300), generator=g),
+          IND: torch.randint(50, (2, 900), generator=g)}
+    ei[REV_IND] = ei[IND].flip(0)
+    return ei
+
+
+def test_cap_limits_in_degree_per_relation():
+    ei = _random_edges()
+    out = cap_in_degree(ei, k=10, seed=0)
+    for et, e in out.items():
+        if et in (IND, REV_IND):
+            continue
+        assert torch.bincount(e[1]).max() <= 10
+        # every node keeps min(original in-degree, k) edges of this relation
+        before, after = torch.bincount(ei[et][1], minlength=50), torch.bincount(e[1], minlength=50)
+        assert torch.equal(after, before.clamp(max=10))
+        # kept edges are a subset of the original ones
+        orig = {tuple(c) for c in ei[et].t().tolist()}
+        assert all(tuple(c) in orig for c in e.t().tolist())
+
+
+def test_cap_never_touches_indication_edges_and_is_deterministic():
+    ei = _random_edges()
+    a, b, c = cap_in_degree(ei, 10, seed=0), cap_in_degree(ei, 10, seed=0), cap_in_degree(ei, 10, seed=1)
+    for et in (IND, REV_IND):                         # column order matters for masked_edges()
+        assert torch.equal(a[et], ei[et])
+    et = ("drug", "drug_drug", "drug")
+    assert torch.equal(a[et], b[et])                  # same seed -> same graph for every model/run
+    assert not torch.equal(a[et], c[et])

@@ -1,0 +1,17 @@
+# Bounded tuning (colab) of HGT and gated HGT on the capped graph - validation data only.
+# Proposal 9.2: <= 4 configurations per model, same for both. Hidden 128 is excluded because it does
+# not fit in T4 memory (see the profile table); hidden stays at 64 from the base config.
+base: primekg_colab_eligible_capped.yaml
+tune:
+  models: [hgt, gated]
+  settings: [disease]
+  seeds: [0]
+  max_trials: 4
+  sample_seed: 0
+  epochs: 60
+  patience: 8
+  grid:                    # 2 x 2 = exactly 4 configurations
+    train.lr: [1.0e-3, 5.0e-4]
+    model.dropout: [0.2, 0.4]
+gates:
+  setting: disease

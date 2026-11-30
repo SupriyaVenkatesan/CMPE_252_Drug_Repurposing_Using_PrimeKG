@@ -56,6 +56,22 @@ giving embeddings h_d (drug) and h_s (disease) of width H. Training indication e
 being scored in a batch are removed from message passing together with their reverse copies;
 contraindication and off-label edges are never in the graph.
 
+### Message-passing graph and GPU memory
+
+Full-graph HGT on PrimeKG does not fit on the available GPU. The primary-protocol graph has
+8,028,160 directed message-passing edges, and HGT attention materialises several [E, H] tensors
+per layer: we measured ~3.6 kB of saved activations per edge at H = 64 (gated: ~4.1 kB), i.e.
+~27 GiB (gated ~31 GiB) for one training step, against 14.5 GiB on a T4; `pcgate profile`
+confirms CUDA out-of-memory. We therefore cap message passing at **32 incoming edges per node per
+relation**, sampled uniformly once with a fixed seed: a static form of HGT's own per-relation
+neighbour budget [8]. The cap is label-free; it never touches training indication edges; node
+features (degree counts) are still computed from the full training graph; and leakage check 4
+rebuilds the uncapped graph to verify both. It mainly thins `anatomy_protein_present` and
+`drug_drug`, ~71 % of all edges. **All learned models, GraphSAGE included, run on the same capped
+graph**, so comparisons are like-for-like; Member 1's full-graph GraphSAGE results are reported as
+a reference for the effect of the cap. Capped edge count and peak memory per model
+**[fill: `results/primekg_eligible_capped/profile.csv`, run log "message-passing edges"]**.
+
 ### Relation-specific summaries
 
 For an endpoint v ∈ {d, s} and each relation r whose edges point into v's type,
@@ -92,22 +108,23 @@ validation AP.
 | `uniform` | HGT | + c_v with α = 1/\|R_v\| | do summaries help *without* learned weighting? |
 | `param_matched` | HGT | + Linear(concat_r μ·m_{v,r}) , widened to the gated decoder's size | is it just extra capacity? |
 
-Parameter counts **[fill: `results/primekg_eligible/summary.md`, params column]**. The
+Parameter counts **[fill: `results/primekg_eligible_capped/summary.md`, params column]**. The
 parameter-matched decoder is sized to within 5 % of the gated decoder (checked in
 `tests/test_member2_models.py`).
 
 ### Tuning and freezing
 
 Bounded search, identical for `hgt` and `gated` (proposal 9.2: at most four development
-configurations per model): hidden ∈ {64, 128} × learning rate ∈ {1e-3, 5e-4}, dropout 0.2,
-2 layers, 2 heads, on the disease-held-out **validation** pool, seed 0, selected by validation AP
-(`pcgate tune`). The selected values were frozen in `configs/primekg_eligible_frozen.yaml` before
+configurations per model): learning rate ∈ {1e-3, 5e-4} × dropout ∈ {0.2, 0.4}, hidden 64,
+2 layers, 2 heads (hidden 128 was excluded because it runs out of T4 memory even on the capped
+graph — recorded as OOM in the profile table), on the disease-held-out **validation** pool, seed 0, selected by validation AP
+(`pcgate tune`). The selected values were frozen in `configs/primekg_eligible_capped_frozen.yaml` before
 any test evaluation. The controls inherit the gated model's values, so they differ from it only
 in the decoder.
 
-Selected configurations **[fill: `results/primekg_eligible/tuning/best.json`]**:
+Selected configurations **[fill: `results/primekg_eligible_capped/tuning/best.json`]**:
 
-| model | hidden | lr | best val AP | val R@10 |
+| model | lr | dropout | best val AP | val R@10 |
 |---|---|---|---|---|
 | hgt | | | | |
 | gated | | | | |
@@ -137,8 +154,8 @@ evaluator batches pairs. If the gate's benefit comes from pair conditioning, `sh
 standard deviation of its drug-side α across those diseases. This is exactly 0 for any node-only
 weighting. We also report the normalised entropy H(α)/log|R_avail| (1 = uniform).
 
-Results **[fill: `results/primekg_eligible/summary.md` (disease section) and
-`results/primekg_eligible/gates/disease/gates.md`]**:
+Results **[fill: `results/primekg_eligible_capped/summary.md` (disease section) and
+`results/primekg_eligible_capped/gates/disease/gates.md`]**:
 
 | comparison (disease-held-out) | mean ΔAP | ΔAP sign over seeds | mean ΔR@10 | 95 % CI ΔR@10 |
 |---|---|---|---|---|
@@ -177,7 +194,7 @@ possible); the empirical p-value is (1 + #{random Δ ≥ Δ_P}) / (1 + n_random)
 Each case also lists the gate's top relation per endpoint and its weight
 (`candidates_gated_*.csv`, `explanations.json`).
 
-Results **[fill: `results/primekg_eligible/explanations.json`]**:
+Results **[fill: `results/primekg_eligible_capped/explanations.json`]**:
 
 | case type | drug → disease | score | paths found | best Δ_P | random Δ (mean ± sd) | p |
 |---|---|---|---|---|---|---|
@@ -188,6 +205,10 @@ evidence the *model* relies on it. It is not evidence of a biological mechanism,
 of a path (common for limited-evidence pairs) does not mean the prediction is wrong.
 
 ## Limitations (model side)
+
+* **Capped message passing.** Memory forced a 32-per-relation in-degree cap; high-degree relations
+  (tissue expression, drug–drug interactions) are subsampled. All models share the capped graph,
+  but absolute numbers are not directly comparable to full-graph results.
 
 * **Pair conditioning may be weak.** A gate that learns near-uniform or node-only weights adds cost
   without the intended mechanism; we measure this directly instead of assuming it.
