@@ -16,6 +16,7 @@
 !/results/**/pool_diagnostic.csv
 !/results/**/profile*.csv
 !/results/**/metrics.json
+!/results/**/explanations.json
 # excluded by the rules above: model.pt (8 MB), candidates_*.csv (3 MB), run logs, history.csv
 
 # ---- Build artefacts ----
