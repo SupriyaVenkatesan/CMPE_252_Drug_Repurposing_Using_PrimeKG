@@ -1,0 +1,488 @@
+[
+  {
+    "drug": 1210,
+    "disease": 11684,
+    "score": 0.9563250541687012,
+    "drug_name": "Dexamethasone",
+    "disease_name": "asthma",
+    "drug_degree": 194,
+    "disease_degree": 76,
+    "gate_weights": {
+      "drug": {
+        "disease|rev_indication|drug": 0.6426020860671997,
+        "drug|drug_drug|drug": 0.16574767231941223,
+        "effect_phenotype|rev_drug_effect|drug": 0.18829765915870667,
+        "gene_protein|rev_drug_protein|drug": 0.0033526041079312563
+      },
+      "disease": {
+        "disease|disease_disease|disease": 0.4169081747531891,
+        "drug|indication|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_negative|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_positive|disease": 0.18221279978752136,
+        "exposure|rev_exposure_disease|disease": 0.2484273612499237,
+        "gene_protein|rev_disease_protein|disease": 0.15245163440704346
+      }
+    },
+    "n_paths_found": 9,
+    "paths": [
+      {
+        "path": "drug:Dexamethasone -> gene_protein:HSD11B2 -> disease:asthma",
+        "n_edges_removed": 4,
+        "delta": -3.516674041748047e-06,
+        "random_delta_mean": -5.155801773071289e-07,
+        "random_delta_std": 1.0935909307919556e-06,
+        "empirical_p": 1.0
+      },
+      {
+        "path": "drug:Dexamethasone -> gene_protein:CYP11B1 -> pathway:Glucocorticoid biosynthesis -> gene_protein:HSD11B2 -> disease:asthma",
+        "n_edges_removed": 8,
+        "delta": -6.020069122314453e-06,
+        "random_delta_mean": -9.03010368347168e-07,
+        "random_delta_std": 2.149594638594472e-06,
+        "empirical_p": 1.0
+      },
+      {
+        "path": "drug:Dexamethasone -> gene_protein:CYP17A1 -> pathway:Glucocorticoid biosynthesis -> gene_protein:HSD11B2 -> disease:asthma",
+        "n_edges_removed": 8,
+        "delta": -2.384185791015625e-06,
+        "random_delta_mean": -6.198883056640625e-07,
+        "random_delta_std": 1.2533143364475066e-06,
+        "empirical_p": 0.8571428571428571
+      },
+      {
+        "path": "drug:Dexamethasone -> gene_protein:ANXA1 -> pathway:Interleukin-4 and Interleukin-13 signaling -> gene_protein:ICAM1 -> disease:asthma",
+        "n_edges_removed": 8,
+        "delta": 0.0001723170280456543,
+        "random_delta_mean": 1.5795230865478515e-07,
+        "random_delta_std": 3.694887073945647e-07,
+        "empirical_p": 0.047619047619047616
+      },
+      {
+        "path": "drug:Dexamethasone -> gene_protein:ANXA1 -> pathway:Interleukin-4 and Interleukin-13 signaling -> gene_protein:IL4 -> disease:asthma",
+        "n_edges_removed": 8,
+        "delta": -4.172325134277344e-07,
+        "random_delta_mean": -8.344650268554687e-08,
+        "random_delta_std": 6.686355429830626e-07,
+        "empirical_p": 0.8095238095238095
+      }
+    ],
+    "case_type": "strong_test_positive"
+  },
+  {
+    "drug": 723,
+    "disease": 11684,
+    "score": 0.953466534614563,
+    "drug_name": "Hydrocortisone",
+    "disease_name": "asthma",
+    "drug_degree": 188,
+    "disease_degree": 76,
+    "gate_weights": {
+      "drug": {
+        "disease|rev_indication|drug": 0.6397830843925476,
+        "drug|drug_drug|drug": 0.165061354637146,
+        "effect_phenotype|rev_drug_effect|drug": 0.19159859418869019,
+        "gene_protein|rev_drug_protein|drug": 0.0035570324398577213
+      },
+      "disease": {
+        "disease|disease_disease|disease": 0.4173548221588135,
+        "drug|indication|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_negative|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_positive|disease": 0.18176303803920746,
+        "exposure|rev_exposure_disease|disease": 0.24854688346385956,
+        "gene_protein|rev_disease_protein|disease": 0.15233533084392548
+      }
+    },
+    "n_paths_found": 9,
+    "paths": [
+      {
+        "path": "drug:Hydrocortisone -> gene_protein:HSD11B2 -> disease:asthma",
+        "n_edges_removed": 4,
+        "delta": -4.231929779052734e-06,
+        "random_delta_mean": -4.1127204895019533e-07,
+        "random_delta_std": 1.4480248913921567e-06,
+        "empirical_p": 0.9523809523809523
+      },
+      {
+        "path": "drug:Hydrocortisone -> gene_protein:CYP11B1 -> pathway:Glucocorticoid biosynthesis -> gene_protein:HSD11B2 -> disease:asthma",
+        "n_edges_removed": 8,
+        "delta": -7.68899917602539e-06,
+        "random_delta_mean": -2.2202730178833008e-06,
+        "random_delta_std": 3.4531556267572153e-06,
+        "empirical_p": 1.0
+      },
+      {
+        "path": "drug:Hydrocortisone -> gene_protein:CYP11B2 -> pathway:Glucocorticoid biosynthesis -> gene_protein:HSD11B2 -> disease:asthma",
+        "n_edges_removed": 8,
+        "delta": -6.735324859619141e-06,
+        "random_delta_mean": -1.284480094909668e-06,
+        "random_delta_std": 2.1965322510063047e-06,
+        "empirical_p": 1.0
+      },
+      {
+        "path": "drug:Hydrocortisone -> gene_protein:ANXA1 -> pathway:Interleukin-4 and Interleukin-13 signaling -> gene_protein:ICAM1 -> disease:asthma",
+        "n_edges_removed": 8,
+        "delta": 0.0001805424690246582,
+        "random_delta_mean": 1.341104507446289e-07,
+        "random_delta_std": 3.192467285041295e-07,
+        "empirical_p": 0.047619047619047616
+      },
+      {
+        "path": "drug:Hydrocortisone -> gene_protein:ANXA1 -> pathway:Interleukin-4 and Interleukin-13 signaling -> gene_protein:IL4 -> disease:asthma",
+        "n_edges_removed": 8,
+        "delta": 2.384185791015625e-07,
+        "random_delta_mean": -2.6822090148925782e-08,
+        "random_delta_std": 1.336723031509712e-06,
+        "empirical_p": 0.23809523809523808
+      }
+    ],
+    "case_type": "strong_test_positive"
+  },
+  {
+    "drug": 429,
+    "disease": 11684,
+    "score": 0.9493340253829956,
+    "drug_name": "Betamethasone",
+    "disease_name": "asthma",
+    "drug_degree": 172,
+    "disease_degree": 76,
+    "gate_weights": {
+      "drug": {
+        "disease|rev_indication|drug": 0.6380071043968201,
+        "drug|drug_drug|drug": 0.16959339380264282,
+        "effect_phenotype|rev_drug_effect|drug": 0.18943890929222107,
+        "gene_protein|rev_drug_protein|drug": 0.0029605994932353497
+      },
+      "disease": {
+        "disease|disease_disease|disease": 0.4163780212402344,
+        "drug|indication|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_negative|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_positive|disease": 0.18134915828704834,
+        "exposure|rev_exposure_disease|disease": 0.24949797987937927,
+        "gene_protein|rev_disease_protein|disease": 0.1527748852968216
+      }
+    },
+    "n_paths_found": 2,
+    "paths": [
+      {
+        "path": "drug:Betamethasone -> gene_protein:NR3C1 -> pathway:FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes -> gene_protein:NPY -> disease:asthma",
+        "n_edges_removed": 8,
+        "delta": 6.556510925292969e-07,
+        "random_delta_mean": 5.960464477539063e-08,
+        "random_delta_std": 1.2502775766493698e-07,
+        "empirical_p": 0.047619047619047616
+      },
+      {
+        "path": "drug:Betamethasone -> gene_protein:SERPINA6 -> pathway:Glucocorticoid biosynthesis -> gene_protein:HSD11B2 -> disease:asthma",
+        "n_edges_removed": 8,
+        "delta": -6.4373016357421875e-06,
+        "random_delta_mean": -3.6656856536865236e-07,
+        "random_delta_std": 1.452602613747402e-06,
+        "empirical_p": 1.0
+      }
+    ],
+    "case_type": "strong_test_positive"
+  },
+  {
+    "drug": 619,
+    "disease": 11684,
+    "score": 0.9480018019676208,
+    "drug_name": "Prednisone",
+    "disease_name": "asthma",
+    "drug_degree": 161,
+    "disease_degree": 76,
+    "gate_weights": {
+      "drug": {
+        "disease|rev_indication|drug": 0.6331576108932495,
+        "drug|drug_drug|drug": 0.1686883121728897,
+        "effect_phenotype|rev_drug_effect|drug": 0.19508863985538483,
+        "gene_protein|rev_drug_protein|drug": 0.0030654810834676027
+      },
+      "disease": {
+        "disease|disease_disease|disease": 0.4153256118297577,
+        "drug|indication|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_negative|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_positive|disease": 0.1813577562570572,
+        "exposure|rev_exposure_disease|disease": 0.2501333951950073,
+        "gene_protein|rev_disease_protein|disease": 0.1531832069158554
+      }
+    },
+    "n_paths_found": 3,
+    "paths": [
+      {
+        "path": "drug:Prednisone -> gene_protein:NR3C1 -> pathway:FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes -> gene_protein:NPY -> disease:asthma",
+        "n_edges_removed": 8,
+        "delta": 1.0728836059570312e-06,
+        "random_delta_mean": -1.4603137969970704e-07,
+        "random_delta_std": 6.412626034137348e-07,
+        "empirical_p": 0.047619047619047616
+      },
+      {
+        "path": "drug:Prednisone -> gene_protein:HSD11B1 -> pathway:Glucocorticoid biosynthesis -> gene_protein:HSD11B2 -> disease:asthma",
+        "n_edges_removed": 8,
+        "delta": -4.708766937255859e-06,
+        "random_delta_mean": 9.834766387939453e-08,
+        "random_delta_std": 6.272026019312917e-07,
+        "empirical_p": 1.0
+      },
+      {
+        "path": "drug:Prednisone -> gene_protein:SERPINA6 -> pathway:Glucocorticoid biosynthesis -> gene_protein:HSD11B2 -> disease:asthma",
+        "n_edges_removed": 8,
+        "delta": -7.033348083496094e-06,
+        "random_delta_mean": -1.1444091796875e-06,
+        "random_delta_std": 2.649666141893804e-06,
+        "empirical_p": 0.9523809523809523
+      }
+    ],
+    "case_type": "strong_test_positive"
+  },
+  {
+    "drug": 978,
+    "disease": 14520,
+    "score": 0.9319921731948853,
+    "drug_name": "Doxorubicin",
+    "disease_name": "rheumatoid arthritis",
+    "drug_degree": 154,
+    "disease_degree": 71,
+    "gate_weights": {
+      "drug": {
+        "disease|rev_indication|drug": 0.6402930021286011,
+        "drug|drug_drug|drug": 0.1678553968667984,
+        "effect_phenotype|rev_drug_effect|drug": 0.1887575089931488,
+        "gene_protein|rev_drug_protein|drug": 0.0030941395089030266
+      },
+      "disease": {
+        "disease|disease_disease|disease": 0.4363223612308502,
+        "drug|indication|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_negative|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_positive|disease": 0.16289862990379333,
+        "exposure|rev_exposure_disease|disease": 0.22867220640182495,
+        "gene_protein|rev_disease_protein|disease": 0.1721067875623703
+      }
+    },
+    "n_paths_found": 20,
+    "paths": [
+      {
+        "path": "drug:Doxorubicin -> gene_protein:ABCC2 -> disease:rheumatoid arthritis",
+        "n_edges_removed": 4,
+        "delta": -2.682209014892578e-06,
+        "random_delta_mean": 4.2051076889038086e-05,
+        "random_delta_std": 0.00012757451777715493,
+        "empirical_p": 0.9523809523809523
+      },
+      {
+        "path": "drug:Doxorubicin -> gene_protein:ABCC3 -> disease:rheumatoid arthritis",
+        "n_edges_removed": 4,
+        "delta": -5.900859832763672e-06,
+        "random_delta_mean": -6.437301635742188e-07,
+        "random_delta_std": 1.8728192936139308e-06,
+        "empirical_p": 1.0
+      },
+      {
+        "path": "drug:Doxorubicin -> gene_protein:RALBP1 -> pathway:RAC1 GTPase cycle -> gene_protein:TAGAP -> disease:rheumatoid arthritis",
+        "n_edges_removed": 8,
+        "delta": -9.173154830932617e-05,
+        "random_delta_mean": -3.5524368286132813e-06,
+        "random_delta_std": 9.266220202462998e-06,
+        "empirical_p": 1.0
+      },
+      {
+        "path": "drug:Doxorubicin -> gene_protein:ABCC2 -> pathway:Heme degradation -> gene_protein:ABCG2 -> disease:rheumatoid arthritis",
+        "n_edges_removed": 8,
+        "delta": -2.682209014892578e-06,
+        "random_delta_mean": 2.682209014892578e-07,
+        "random_delta_std": 1.6962208502363675e-06,
+        "empirical_p": 1.0
+      },
+      {
+        "path": "drug:Doxorubicin -> gene_protein:ABCC6 -> pathway:ABC-family proteins mediated transport -> gene_protein:ABCC2 -> disease:rheumatoid arthritis",
+        "n_edges_removed": 8,
+        "delta": -5.662441253662109e-06,
+        "random_delta_mean": -6.467103958129883e-07,
+        "random_delta_std": 1.977336365706684e-06,
+        "empirical_p": 0.9523809523809523
+      }
+    ],
+    "case_type": "high_scoring_unlabeled"
+  },
+  {
+    "drug": 978,
+    "disease": 14520,
+    "score": 0.9319921731948853,
+    "drug_name": "Doxorubicin",
+    "disease_name": "rheumatoid arthritis",
+    "drug_degree": 154,
+    "disease_degree": 71,
+    "gate_weights": {
+      "drug": {
+        "disease|rev_indication|drug": 0.6402930021286011,
+        "drug|drug_drug|drug": 0.1678553968667984,
+        "effect_phenotype|rev_drug_effect|drug": 0.1887575089931488,
+        "gene_protein|rev_drug_protein|drug": 0.0030941395089030266
+      },
+      "disease": {
+        "disease|disease_disease|disease": 0.4363223612308502,
+        "drug|indication|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_negative|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_positive|disease": 0.16289862990379333,
+        "exposure|rev_exposure_disease|disease": 0.22867226600646973,
+        "gene_protein|rev_disease_protein|disease": 0.1721068173646927
+      }
+    },
+    "n_paths_found": 20,
+    "paths": [
+      {
+        "path": "drug:Doxorubicin -> gene_protein:ABCC2 -> disease:rheumatoid arthritis",
+        "n_edges_removed": 4,
+        "delta": -2.682209014892578e-06,
+        "random_delta_mean": -6.347894668579102e-07,
+        "random_delta_std": 1.4966909080066876e-06,
+        "empirical_p": 0.8571428571428571
+      },
+      {
+        "path": "drug:Doxorubicin -> gene_protein:ABCC3 -> disease:rheumatoid arthritis",
+        "n_edges_removed": 4,
+        "delta": -5.900859832763672e-06,
+        "random_delta_mean": 7.110834121704101e-06,
+        "random_delta_std": 3.592622732222242e-05,
+        "empirical_p": 0.9523809523809523
+      },
+      {
+        "path": "drug:Doxorubicin -> gene_protein:RALBP1 -> pathway:RAC1 GTPase cycle -> gene_protein:TAGAP -> disease:rheumatoid arthritis",
+        "n_edges_removed": 8,
+        "delta": -9.173154830932617e-05,
+        "random_delta_mean": -1.4662742614746095e-06,
+        "random_delta_std": 3.558322412095939e-06,
+        "empirical_p": 1.0
+      },
+      {
+        "path": "drug:Doxorubicin -> gene_protein:ABCC2 -> pathway:Heme degradation -> gene_protein:ABCG2 -> disease:rheumatoid arthritis",
+        "n_edges_removed": 8,
+        "delta": -2.682209014892578e-06,
+        "random_delta_mean": -4.887580871582031e-07,
+        "random_delta_std": 1.2983144965853557e-06,
+        "empirical_p": 0.9047619047619048
+      },
+      {
+        "path": "drug:Doxorubicin -> gene_protein:ABCC6 -> pathway:ABC-family proteins mediated transport -> gene_protein:ABCC2 -> disease:rheumatoid arthritis",
+        "n_edges_removed": 8,
+        "delta": -5.662441253662109e-06,
+        "random_delta_mean": -1.195073127746582e-06,
+        "random_delta_std": 2.4729445625041914e-06,
+        "empirical_p": 0.9047619047619048
+      }
+    ],
+    "case_type": "high_scoring_unlabeled"
+  },
+  {
+    "drug": 1031,
+    "disease": 11684,
+    "score": 0.9298623204231262,
+    "drug_name": "Benzylpenicillin",
+    "disease_name": "asthma",
+    "drug_degree": 125,
+    "disease_degree": 76,
+    "gate_weights": {
+      "drug": {
+        "disease|rev_indication|drug": 0.6895357370376587,
+        "drug|drug_drug|drug": 0.14297465980052948,
+        "effect_phenotype|rev_drug_effect|drug": 0.16512003540992737,
+        "gene_protein|rev_drug_protein|drug": 0.002369590802118182
+      },
+      "disease": {
+        "disease|disease_disease|disease": 0.41183561086654663,
+        "drug|indication|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_negative|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_positive|disease": 0.17808741331100464,
+        "exposure|rev_exposure_disease|disease": 0.25481078028678894,
+        "gene_protein|rev_disease_protein|disease": 0.1552661955356598
+      }
+    },
+    "n_paths_found": 0,
+    "paths": [],
+    "case_type": "high_scoring_unlabeled"
+  },
+  {
+    "drug": 5724,
+    "disease": 3520,
+    "score": 0.0825430378317833,
+    "drug_name": "Efinaconazole",
+    "disease_name": "tinea unguium",
+    "drug_degree": 0,
+    "disease_degree": 2,
+    "gate_weights": {
+      "drug": {
+        "disease|rev_indication|drug": 0.0,
+        "drug|drug_drug|drug": 0.0,
+        "effect_phenotype|rev_drug_effect|drug": 0.0,
+        "gene_protein|rev_drug_protein|drug": 0.0
+      },
+      "disease": {
+        "disease|disease_disease|disease": 1.0,
+        "drug|indication|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_negative|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_positive|disease": 0.0,
+        "exposure|rev_exposure_disease|disease": 0.0,
+        "gene_protein|rev_disease_protein|disease": 0.0
+      }
+    },
+    "n_paths_found": 0,
+    "paths": [],
+    "case_type": "limited_evidence_test_positive"
+  },
+  {
+    "drug": 5725,
+    "disease": 3520,
+    "score": 0.0825430378317833,
+    "drug_name": "Tavaborole",
+    "disease_name": "tinea unguium",
+    "drug_degree": 0,
+    "disease_degree": 2,
+    "gate_weights": {
+      "drug": {
+        "disease|rev_indication|drug": 0.0,
+        "drug|drug_drug|drug": 0.0,
+        "effect_phenotype|rev_drug_effect|drug": 0.0,
+        "gene_protein|rev_drug_protein|drug": 0.0
+      },
+      "disease": {
+        "disease|disease_disease|disease": 1.0,
+        "drug|indication|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_negative|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_positive|disease": 0.0,
+        "exposure|rev_exposure_disease|disease": 0.0,
+        "gene_protein|rev_disease_protein|disease": 0.0
+      }
+    },
+    "n_paths_found": 0,
+    "paths": [],
+    "case_type": "limited_evidence_test_positive"
+  },
+  {
+    "drug": 5829,
+    "disease": 7737,
+    "score": 0.16153790056705475,
+    "drug_name": "Nitrogen",
+    "disease_name": "persistent fetal circulation syndrome",
+    "drug_degree": 0,
+    "disease_degree": 3,
+    "gate_weights": {
+      "drug": {
+        "disease|rev_indication|drug": 0.0,
+        "drug|drug_drug|drug": 0.0,
+        "effect_phenotype|rev_drug_effect|drug": 0.0,
+        "gene_protein|rev_drug_protein|drug": 0.0
+      },
+      "disease": {
+        "disease|disease_disease|disease": 0.6555306315422058,
+        "drug|indication|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_negative|disease": 0.0,
+        "effect_phenotype|rev_disease_phenotype_positive|disease": 0.0,
+        "exposure|rev_exposure_disease|disease": 0.0,
+        "gene_protein|rev_disease_protein|disease": 0.3444693088531494
+      }
+    },
+    "n_paths_found": 0,
+    "paths": [],
+    "case_type": "limited_evidence_test_positive"
+  }
+]

@@ -1,8 +1,9 @@
 # Report — Related Work, Architecture, Gate Controls, Explanations, Limitations (Member 2)
 
 Sections of the final report owned by Member 2. They complement `docs/report.md` (dataset, data
-engineering, metrics, quantitative results). Numbers marked **[fill: file]** are copied from the
-named result file after the frozen runs; nothing here should be filled from memory.
+engineering, metrics, quantitative results). Every number below is copied from the result files
+of the frozen runs in `results/primekg_eligible_capped/` (36 runs: 30 main + 6 controls, three
+seeds each, T4 GPU); the executed notebook is `colab/run_hgt_colab_executed.ipynb`.
 
 ---
 
@@ -69,8 +70,11 @@ features (degree counts) are still computed from the full training graph; and le
 rebuilds the uncapped graph to verify both. It mainly thins `anatomy_protein_present` and
 `drug_drug`, ~71 % of all edges. **All learned models, GraphSAGE included, run on the same capped
 graph**, so comparisons are like-for-like; Member 1's full-graph GraphSAGE results are reported as
-a reference for the effect of the cap. Capped edge count and peak memory per model
-**[fill: `results/primekg_eligible_capped/profile.csv`, run log "message-passing edges"]**.
+a reference for the effect of the cap. With the cap, one training step (batch 1024, T4) peaks at
+1.0 GB for GraphSAGE, 6.5 GB for HGT and 6.6 GB for gated HGT at hidden 64 (12.5 GB at hidden 128),
+against ~27–31 GiB estimated without it (`results/primekg_eligible_capped/profile.csv`). Capped edge
+count: 2,207,555 (random), 2,207,457 (drug-held-out) and 2,207,173 (disease-held-out) directed
+message-passing edges, i.e. ~27.5 % of the 8,028,160 uncapped edges.
 
 ### Relation-specific summaries
 
@@ -108,26 +112,31 @@ validation AP.
 | `uniform` | HGT | + c_v with α = 1/\|R_v\| | do summaries help *without* learned weighting? |
 | `param_matched` | HGT | + Linear(concat_r μ·m_{v,r}) , widened to the gated decoder's size | is it just extra capacity? |
 
-Parameter counts **[fill: `results/primekg_eligible_capped/summary.md`, params column]**. The
-parameter-matched decoder is sized to within 5 % of the gated decoder (checked in
-`tests/test_member2_models.py`).
+Parameter counts (hidden 64): GraphSAGE 6,769,089; HGT 7,462,413; uniform 7,511,693;
+param_matched 7,541,249; gated 7,541,261. The parameter-matched model is within 12 parameters
+(< 0.001 %) of the gated model; the test suite requires < 5 % (`tests/test_member2_model.py`).
 
 ### Tuning and freezing
 
 Bounded search, identical for `hgt` and `gated` (proposal 9.2: at most four development
 configurations per model): learning rate ∈ {1e-3, 5e-4} × dropout ∈ {0.2, 0.4}, hidden 64,
-2 layers, 2 heads (hidden 128 was excluded because it runs out of T4 memory even on the capped
-graph — recorded as OOM in the profile table), on the disease-held-out **validation** pool, seed 0, selected by validation AP
+2 layers, 2 heads. Hidden 128 fits on the capped graph (12.5 GB peak on a T4) but doubles the
+training step time (4.1 s vs 2.1 s per step), so it was excluded for compute budget, not memory.
+Tuning used the disease-held-out **validation** pool, seed 0, selected by validation AP
 (`pcgate tune`). The selected values were frozen in `configs/primekg_eligible_capped_frozen.yaml` before
 any test evaluation. The controls inherit the gated model's values, so they differ from it only
 in the decoder.
 
-Selected configurations **[fill: `results/primekg_eligible_capped/tuning/best.json`]**:
+Selected configurations (`results/primekg_eligible_capped/tuning/best.json`; all eight trials in
+`tuning/trials.csv`):
 
 | model | lr | dropout | best val AP | val R@10 |
 |---|---|---|---|---|
-| hgt | | | | |
-| gated | | | | |
+| hgt | 5e-4 | 0.4 | 0.2044 | 0.0541 |
+| gated | 1e-3 | 0.4 | 0.1351 | 0.0516 |
+
+Already on validation data the gated model was well below HGT (best of four configurations
+0.135 vs 0.204 AP) — the same ordering later seen on test.
 
 ## Gate controls (E4)
 
@@ -154,27 +163,82 @@ evaluator batches pairs. If the gate's benefit comes from pair conditioning, `sh
 standard deviation of its drug-side α across those diseases. This is exactly 0 for any node-only
 weighting. We also report the normalised entropy H(α)/log|R_avail| (1 = uniform).
 
-Results **[fill: `results/primekg_eligible_capped/summary.md` (disease section) and
-`results/primekg_eligible_capped/gates/disease/gates.md`]**:
+### Results
 
-| comparison (disease-held-out) | mean ΔAP | ΔAP sign over seeds | mean ΔR@10 | 95 % CI ΔR@10 |
+Test AP, mean ± sd over three seeds (`results/primekg_eligible_capped/summary.md`):
+
+| model | random | drug-held-out | disease-held-out |
+|---|---|---|---|
+| popularity | 0.361 | 0.113 | **0.363** |
+| GraphSAGE | 0.285 ± 0.007 | 0.113 ± 0.006 | 0.181 ± 0.016 |
+| HGT | 0.291 ± 0.007 | **0.116 ± 0.003** | 0.208 ± 0.016 |
+| gated HGT | **0.537 ± 0.025** | 0.105 ± 0.003 | 0.166 ± 0.013 |
+| uniform (control) | — | — | 0.179 ± 0.004 |
+| param_matched (control) | — | — | 0.197 ± 0.006 |
+
+Paired differences (seeds matched one-to-one; CI = 95 % bootstrap over test diseases):
+
+| comparison | setting | ΔAP per seed | mean ΔAP | mean ΔR@10 | 95 % CI ΔR@10 |
+|---|---|---|---|---|---|
+| gated − hgt | random | +0.225, +0.286, +0.224 | **+0.245** | +0.101 | [+0.081, +0.123] |
+| gated − hgt | drug | −0.011, −0.010, −0.010 | −0.010 | −0.015 | [−0.030, −0.001] |
+| gated − hgt | disease | −0.046, −0.038, −0.044 | **−0.043** | −0.005 | [−0.016, +0.006] |
+| gated − uniform | disease | −0.001, −0.023, −0.017 | −0.014 | −0.015 | [−0.025, −0.006] |
+| gated − param_matched | disease | −0.018, −0.046, −0.031 | −0.032 | −0.001 | [−0.015, +0.014] |
+
+Evaluation-time controls on the trained gated checkpoints (`gates/disease/gates.md`; control − gated,
+mean over 3 seeds; the random setting has seed 0 only, see Limitations):
+
+| eval-time control | disease ΔAP | disease ΔR@10 | ΔAP sign (disease) | random seed 0 ΔAP | random seed 0 ΔR@10 |
+|---|---|---|---|---|---|
+| shuffled_query | +0.0020 | −0.0002 | mixed | −0.0446 | −0.0240 |
+| mean_query | +0.0018 | +0.0009 | mixed | +0.0034 | +0.0056 |
+| uniform_weights | +0.0020 | −0.0049 | all + | −0.0879 | −0.0504 |
+
+Gate statistics, disease-held-out (normalised entropy: 1 = uniform; within-drug α std: 0 = the
+weights do not depend on the partner disease):
+
+| seed | best epoch | drug entropy | disease entropy | within-drug α std |
 |---|---|---|---|---|
-| gated − hgt | | | | |
-| gated − uniform | | | | |
-| gated − param_matched | | | | |
+| 0 | 7 | 0.597 | 0.877 | 9.7e-03 |
+| 1 | 1 | 0.989 | 0.981 | 4.9e-05 |
+| 2 | 1 | 0.999 | 0.996 | 5.9e-05 |
 
-| eval-time control | ΔAP vs gated | ΔR@10 vs gated |
-|---|---|---|
-| shuffled_query | | |
-| mean_query | | |
-| uniform_weights | | |
+Averaged over seeds, the drug-side gate puts most weight on `rev_indication` (the drug's other
+training indications, α ≈ 0.41), then `drug_drug` (0.25), `rev_drug_protein` (0.18) and
+`rev_drug_effect` (0.15); the disease side on `disease_disease` (0.56) and `rev_disease_protein`
+(0.27). Weights are nearly identical for positive and unlabeled pairs.
 
-Interpretation rule, fixed before filling in the numbers: the gate is supported only if it beats
-`hgt` consistently across seeds in at least one setting **and** beats both trained controls, and
-`shuffled_query` / `mean_query` reduce its score. If within-drug α variation is near zero (as on
-our short synthetic pilot, ~1e-5) the gate is behaving as a near-uniform weighting and any gain
-must be attributed to the summaries, not to pair conditioning. A negative result is an acceptable
-outcome (proposal 11.5).
+### Interpretation
+
+Interpretation rule, fixed before the test numbers were seen: the gate is supported only if it
+beats `hgt` consistently across seeds in at least one setting **and** beats both trained controls,
+and `shuffled_query` / `mean_query` reduce its score. If within-drug α variation is near zero the
+gate is behaving as a near-uniform weighting and any gain must be attributed to the summaries, not
+to pair conditioning. A negative result is an acceptable outcome (proposal 11.5).
+
+**Outcome: the pair-conditioned gate is not supported for held-out entities.**
+
+* *Random split — large gain, but not from pair conditioning.* Gated HGT beats HGT on every seed
+  (+0.245 AP; Recall@10 CI excludes 0) and also beats popularity. On the same checkpoint (seed 0),
+  replacing the gate with uniform weights costs 0.088 AP and a random training query costs 0.045,
+  so the learned *relation weighting* matters; but a constant mean query costs nothing (+0.003),
+  so the weights depend on each endpoint's own neighbourhood, not on the specific pair. The gate
+  relies mostly on `rev_indication`, i.e. the drug's other known indications — information that is
+  only available when the drug and disease were seen in training. Training length is a confound:
+  gated runs on this split used 83–100 epochs (best validation epoch 73, 98 and 100, i.e. two still
+  improving near the 100-epoch limit), HGT 22–31.
+* *Drug-held-out — small consistent loss* (−0.010 AP on every seed).
+* *Disease-held-out (the primary setting) — loss on every seed:* −0.043 AP vs HGT, and gated is also
+  below both trained controls (−0.014 vs uniform with a Recall@10 CI excluding 0; −0.032 vs
+  param_matched). The evaluation-time controls change nothing (|ΔAP| ≤ 0.002, mixed signs), and for
+  two of three seeds early stopping selected epoch 1, where the gate is still essentially uniform
+  (entropy ≥ 0.98, within-drug std ~5e-5). The extra decoder capacity is therefore not what limits
+  the model; on unseen diseases the gate does not learn a useful pair-specific weighting.
+* *Baselines.* Apart from gated HGT on the random split, no learned model beats the popularity
+  baseline's AP on random or disease-held-out (popularity 0.36 on both), and on drug-held-out all
+  models are within ±0.01 AP of it — a strong-hub effect of PrimeKG indications that Member 1's
+  quantitative results discuss.
 
 ## Explanation case study (E5)
 
@@ -194,11 +258,32 @@ possible); the empirical p-value is (1 + #{random Δ ≥ Δ_P}) / (1 + n_random)
 Each case also lists the gate's top relation per endpoint and its weight
 (`candidates_gated_*.csv`, `explanations.json`).
 
-Results **[fill: `results/primekg_eligible_capped/explanations.json`]**:
+Results (`results/primekg_eligible_capped/explanations.json`; disease-held-out gated model, seed 0):
 
-| case type | drug → disease | score | paths found | best Δ_P | random Δ (mean ± sd) | p |
-|---|---|---|---|---|---|---|
-| | | | | | | |
+| case type | drug → disease | score | drug / disease degree | paths | best Δ_P | random Δ (mean ± sd) | min p |
+|---|---|---|---|---|---|---|---|
+| strong test positive | Dexamethasone → asthma | 0.956 | 194 / 76 | 5 | +1.7e-04 | +1.6e-07 ± 3.7e-07 | 0.048 |
+| strong test positive | Hydrocortisone → asthma | 0.953 | 188 / 76 | 5 | +1.8e-04 | +1.3e-07 ± 3.2e-07 | 0.048 |
+| strong test positive | Betamethasone → asthma | 0.949 | 172 / 76 | 2 | +6.6e-07 | +6.0e-08 ± 1.3e-07 | 0.048 |
+| strong test positive | Prednisone → asthma | 0.948 | 161 / 76 | 3 | +1.1e-06 | −1.5e-07 ± 6.4e-07 | 0.048 |
+| high-scoring unlabeled | Doxorubicin → rheumatoid arthritis | 0.932 | 154 / 71 | 5 | −2.7e-06 | +4.2e-05 ± 1.3e-04 | 0.95 |
+| high-scoring unlabeled | Benzylpenicillin → asthma | 0.930 | 125 / 76 | 0 | — | — | — |
+| limited-evidence positive | Efinaconazole → tinea unguium | 0.083 | 0 / 2 | 0 | — | — | — |
+| limited-evidence positive | Tavaborole → tinea unguium | 0.083 | 0 / 2 | 0 | — | — | — |
+| limited-evidence positive | Nitrogen → persistent fetal circulation syndrome | 0.162 | 0 / 3 | 0 | — | — | — |
+
+(The case selector returned Doxorubicin → rheumatoid arthritis twice, so there are nine distinct
+pairs; the second copy gave min p = 0.86.)
+
+Findings. (i) For the four recovered corticosteroid → asthma indications, removing the best
+drug → protein → disease path lowers the score more than every matched random removal (p at its
+floor of 0.048), but the absolute effect is tiny (≤ 2e-4 in probability): the prediction does not
+hinge on any single path. (ii) For the high-scoring unlabeled pair no path matters more than random
+edges (p ≥ 0.86). (iii) The three limited-evidence positives involve drugs with no message-passing
+edges at all (degree 0), so no path exists and their scores stay low (0.08–0.16) — the model cannot
+transfer to entities with no graph context. (iv) In every explained case the drug-side gate puts
+~0.64 of its weight on `rev_indication` (the drug's other known indications), consistent with the
+gate analysis above.
 
 How to read this: a path whose removal lowers the score much more than matched random removals is
 evidence the *model* relies on it. It is not evidence of a biological mechanism, and the absence
@@ -212,8 +297,15 @@ of a path (common for limited-evidence pairs) does not mean the prediction is wr
 
 * **Pair conditioning may be weak.** A gate that learns near-uniform or node-only weights adds cost
   without the intended mechanism; we measure this directly instead of assuming it.
-* **Scoring cost.** Every scored pair gathers R × H summaries for both endpoints; the gated decoder
-  scored pairs ~5× slower than HGT on the synthetic pilot **[fill: `profile_gpu_t4.csv`]**.
+* **Scoring cost.** Every scored pair gathers R × H summaries for both endpoints; at evaluation the
+  gated model scored ~0.81 M pairs/s vs ~1.29 M for HGT (disease-held-out, T4), and training peaked
+  at 6.6 GB vs 6.5 GB (`profile.csv`).
+* **Early stopping on held-out entities.** Validation AP peaked within the first 1–10 epochs for
+  every held-out run (gated disease seeds 1–2 at epoch 1), so some models are barely trained; on
+  the random split gated models ran to the 100-epoch limit while HGT stopped after 22–31.
+* **Incomplete random-setting gate analysis.** The checkpoints of random-split gated seeds 1–2 were
+  lost in a Google Drive sync failure (their metrics survived), so the random evaluation-time
+  controls cover seed 0 only.
 * **Bounded tuning.** Four configurations per model on one setting and one seed; a model may be
   under-tuned for the other settings. The budget is identical for all models.
 * **Single split.** One split seed per setting; seed variation covers optimisation only, and the
