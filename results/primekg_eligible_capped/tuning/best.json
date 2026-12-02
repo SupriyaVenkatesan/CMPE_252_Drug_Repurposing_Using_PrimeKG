@@ -1,0 +1,34 @@
+{
+  "gated": {
+    "hparams": {
+      "model.dropout": 0.4,
+      "train.lr": 0.001
+    },
+    "mean_val_ap": 0.1351435577324407,
+    "mean_val_recall@10": 0.0516202842373751,
+    "n_runs": 1,
+    "n_trials": 4,
+    "settings": [
+      "disease"
+    ],
+    "seeds": [
+      0
+    ]
+  },
+  "hgt": {
+    "hparams": {
+      "model.dropout": 0.4,
+      "train.lr": 0.0005
+    },
+    "mean_val_ap": 0.2043789738779677,
+    "mean_val_recall@10": 0.0540603523455114,
+    "n_runs": 1,
+    "n_trials": 4,
+    "settings": [
+      "disease"
+    ],
+    "seeds": [
+      0
+    ]
+  }
+}

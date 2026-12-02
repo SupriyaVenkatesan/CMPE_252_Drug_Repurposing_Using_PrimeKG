@@ -121,43 +121,55 @@ def profile(cfg: dict, graph, split, device, models=("sage", "hgt", "gated"), hi
     for m in models:
         for H in hiddens:
             for bs in batch_sizes:
-                mcfg = dict(cfg.get("model", {}), hidden=H, decoder_hidden=H)
-                torch.manual_seed(0)
-                model = LinkModel(m, graph.metadata(), in_dim, mcfg, graph.num_nodes).to(device)
-                opt = torch.optim.Adam(model.parameters(), lr=1e-3)
-                if device.type == "cuda":
-                    torch.cuda.reset_peak_memory_stats(device)
-                times = []
-                for _ in range(steps):
-                    idx = torch.randint(len(pos_all), (min(bs, len(pos_all)),), device=device)
-                    pos = pos_all[idx]
-                    neg = sampler(pos, 5)
-                    t0 = time.perf_counter()
-                    h, ctx = model.encode(graph.x, graph.masked_edges(idx))
-                    lp = model.score(h, ctx, pos[:, 0], pos[:, 1])
-                    ln = model.score(h, ctx, neg[:, 0], neg[:, 1])
-                    loss = F.binary_cross_entropy_with_logits(lp, torch.ones_like(lp)) + \
-                        F.binary_cross_entropy_with_logits(ln, torch.zeros_like(ln))
-                    opt.zero_grad()
-                    loss.backward()
-                    opt.step()
+                try:
+                    mcfg = dict(cfg.get("model", {}), hidden=H, decoder_hidden=H)
+                    torch.manual_seed(0)
+                    model = LinkModel(m, graph.metadata(), in_dim, mcfg, graph.num_nodes).to(device)
+                    opt = torch.optim.Adam(model.parameters(), lr=1e-3)
                     if device.type == "cuda":
-                        torch.cuda.synchronize()
-                    times.append(time.perf_counter() - t0)
-                scorer = make_nn_scorer(model, graph, device)
-                n = 50_000
-                d = np.random.default_rng(0).integers(0, graph.num_nodes["drug"], n)
-                s = np.random.default_rng(1).integers(0, graph.num_nodes["disease"], n)
-                t0 = time.perf_counter()
-                scorer(d, s)
-                thr = n / (time.perf_counter() - t0)
-                steps_per_epoch = int(np.ceil(len(pos_all) / bs))
-                rows.append({"model": m, "hidden": H, "batch_size": bs,
-                             "params": model.param_report()["total"],
-                             "step_s_median": float(np.median(times[1:] if len(times) > 1 else times)),
-                             "est_epoch_s": float(np.median(times[1:] if len(times) > 1 else times)) * steps_per_epoch,
-                             "peak_mem_mb": _peak_mb(device), "score_pairs_per_s": thr,
-                             "device": device.type})
+                        torch.cuda.reset_peak_memory_stats(device)
+                    times = []
+                    for _ in range(steps):
+                        idx = torch.randint(len(pos_all), (min(bs, len(pos_all)),), device=device)
+                        pos = pos_all[idx]
+                        neg = sampler(pos, 5)
+                        t0 = time.perf_counter()
+                        h, ctx = model.encode(graph.x, graph.masked_edges(idx))
+                        lp = model.score(h, ctx, pos[:, 0], pos[:, 1])
+                        ln = model.score(h, ctx, neg[:, 0], neg[:, 1])
+                        loss = F.binary_cross_entropy_with_logits(lp, torch.ones_like(lp)) + \
+                            F.binary_cross_entropy_with_logits(ln, torch.zeros_like(ln))
+                        opt.zero_grad()
+                        loss.backward()
+                        opt.step()
+                        if device.type == "cuda":
+                            torch.cuda.synchronize()
+                        times.append(time.perf_counter() - t0)
+                    scorer = make_nn_scorer(model, graph, device)
+                    n = 50_000
+                    d = np.random.default_rng(0).integers(0, graph.num_nodes["drug"], n)
+                    s = np.random.default_rng(1).integers(0, graph.num_nodes["disease"], n)
+                    t0 = time.perf_counter()
+                    scorer(d, s)
+                    thr = n / (time.perf_counter() - t0)
+                    steps_per_epoch = int(np.ceil(len(pos_all) / bs))
+                    rows.append({"model": m, "hidden": H, "batch_size": bs,
+                                 "params": model.param_report()["total"],
+                                 "step_s_median": float(np.median(times[1:] if len(times) > 1 else times)),
+                                 "est_epoch_s": float(np.median(times[1:] if len(times) > 1 else times)) * steps_per_epoch,
+                                 "peak_mem_mb": _peak_mb(device), "score_pairs_per_s": thr,
+                                 "device": device.type})
+                except torch.cuda.OutOfMemoryError:
+                    # record the failure: "does not fit on this GPU" is itself a W3 result
+                    rows.append({"model": m, "hidden": H, "batch_size": bs, "params": float("nan"),
+                                 "step_s_median": float("nan"), "est_epoch_s": float("nan"),
+                                 "peak_mem_mb": "OOM", "score_pairs_per_s": float("nan"),
+                                 "device": device.type})
+                    print(f"profile: {m} hidden={H} batch={bs}: out of GPU memory")
+                finally:
+                    model = opt = h = ctx = loss = lp = ln = None
+                    if device.type == "cuda":
+                        torch.cuda.empty_cache()
     return pd.DataFrame(rows)
 
 

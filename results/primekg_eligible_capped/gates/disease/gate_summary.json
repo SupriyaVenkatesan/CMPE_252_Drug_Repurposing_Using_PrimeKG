@@ -1,0 +1,44 @@
+{
+  "seed0": {
+    "drug": {
+      "n_relations": 4,
+      "mean_norm_entropy": 0.597175121307373,
+      "frac_pairs_no_relation": 0.00706608871207173
+    },
+    "disease": {
+      "n_relations": 6,
+      "mean_norm_entropy": 0.8771235346794128,
+      "frac_pairs_no_relation": 0.0
+    },
+    "within_drug_alpha_std": 0.009725176729261875,
+    "within_disease_alpha_std": 0.005328075960278511
+  },
+  "seed1": {
+    "drug": {
+      "n_relations": 4,
+      "mean_norm_entropy": 0.9891261458396912,
+      "frac_pairs_no_relation": 0.00706608871207173
+    },
+    "disease": {
+      "n_relations": 6,
+      "mean_norm_entropy": 0.9810298085212708,
+      "frac_pairs_no_relation": 0.0
+    },
+    "within_drug_alpha_std": 4.9032230890588835e-05,
+    "within_disease_alpha_std": 2.694502290978562e-05
+  },
+  "seed2": {
+    "drug": {
+      "n_relations": 4,
+      "mean_norm_entropy": 0.9988117814064026,
+      "frac_pairs_no_relation": 0.00706608871207173
+    },
+    "disease": {
+      "n_relations": 6,
+      "mean_norm_entropy": 0.9957348704338074,
+      "frac_pairs_no_relation": 0.0
+    },
+    "within_drug_alpha_std": 5.888642044737935e-05,
+    "within_disease_alpha_std": 3.535964424372651e-05
+  }
+}

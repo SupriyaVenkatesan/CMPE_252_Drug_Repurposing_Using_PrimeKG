@@ -46,7 +46,25 @@ def run_checks(processed_dir: str | Path, split: Split, graph: GraphBundle, cfg:
 
     # 4. No treatment-bearing feature leakage: features must be reproducible from the
     #    training graph alone, and no feature may be derived from excluded relations.
-    x_re, names = make_features(graph.num_nodes, graph.edge_index, cfg.get("indication_degree_feature", True))
+    feat_edges = graph.edge_index
+    if cfg.get("max_in_degree"):
+        # Message passing uses a degree-capped graph, but features are computed from the full
+        # training graph (graph.build_graph). Rebuild that uncapped graph, check it carries no
+        # held-out indication copies either, and reproduce the features from it.
+        from .graph import build_graph
+        full = build_graph(processed_dir, split, {k: v for k, v in cfg.items() if k != "max_in_degree"})
+        feat_edges = full.edge_index
+        leaked_full = 0
+        for et, ei in feat_edges.items():
+            if {et[0], et[2]} == {"drug", "disease"}:
+                e = ei.t().cpu().numpy()
+                leaked_full += len(_pairs(e[:, ::-1] if et[0] == "disease" else e) & held)
+        res["4a_uncapped_feature_graph_has_no_heldout_copies"] = leaked_full == 0
+        # the capped graph must be a subset of the uncapped one, relation by relation
+        res["4b_capped_graph_subset_of_full"] = all(
+            et in feat_edges and _pairs(ei.t().cpu().numpy()) <= _pairs(feat_edges[et].t().cpu().numpy())
+            for et, ei in graph.edge_index.items())
+    x_re, names = make_features(graph.num_nodes, feat_edges, cfg.get("indication_degree_feature", True))
     same = all(torch.allclose(x_re[t], graph.x[t].cpu()) for t in graph.x)
     banned = [n for n in names if "contraindication" in n or "off_label" in n]
     res["4_features_from_train_graph_only"] = bool(same) and not banned
