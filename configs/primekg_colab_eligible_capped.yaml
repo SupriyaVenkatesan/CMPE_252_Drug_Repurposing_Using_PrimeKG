@@ -1,0 +1,19 @@
+# Primary protocol with a per-relation in-degree cap of 32 for message passing (colab).
+#
+# Why: full-graph HGT on PrimeKG (~8.0M directed edges) needs ~27 GiB of activations at hidden 64
+# (gated: ~31 GiB) - more than a 15 GB T4 (measured: CUDA OOM in `pcgate profile`). Each node keeps
+# at most 32 randomly chosen incoming edges per relation (fixed seed, label-free; indication edges
+# and degree features untouched). Mostly affects anatomy_protein_present and drug_drug, which are
+# ~71% of all edges. EVERY learned model, including GraphSAGE, runs on this same capped graph, so
+# comparisons stay fair; Member 1's full-graph GraphSAGE results remain a reference.
+base: primekg_colab_eligible.yaml
+paths:
+  results: /content/drive/MyDrive/pcgate/results/primekg_eligible_capped
+data:
+  max_in_degree: 32       # if `profile` shows OOM for gated at hidden 64, lower to 16 (before tuning)
+  cap_seed: 0
+profile:
+  setting: disease
+  hiddens: [64, 128]
+  batch_sizes: [1024]
+  steps: 5

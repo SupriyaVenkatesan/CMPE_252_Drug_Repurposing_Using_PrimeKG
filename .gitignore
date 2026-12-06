@@ -31,6 +31,7 @@
 
 # ---- Build artefacts ----
 pcgate_colab_bundle.zip
+configs/synthetic_member2_frozen.yaml
 *_results.zip
 
 # ---- Python ----

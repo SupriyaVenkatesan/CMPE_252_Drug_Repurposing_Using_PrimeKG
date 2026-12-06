@@ -1,0 +1,15 @@
+# FROZEN configuration - written by `pcgate tune` from validation data only.
+# Do not edit by hand; do not re-tune after test results are seen.
+# Source: ../drive/MyDrive/pcgate/results/primekg_eligible_capped/tuning/best.json
+base: primekg_colab_eligible_capped_tune.yaml
+model_overrides:
+  gated:
+    model:
+      dropout: 0.4
+    train:
+      lr: 0.001
+  hgt:
+    model:
+      dropout: 0.4
+    train:
+      lr: 0.0005
