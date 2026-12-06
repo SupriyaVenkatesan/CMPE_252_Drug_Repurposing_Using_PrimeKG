@@ -1,0 +1,32 @@
+# Re-run of ONE frozen run: random-pair / gated / seed 0, on Colab.
+#
+# Why this exists. The candidate table (deliverable 7) needs a trained checkpoint. The original
+# 36 runs wrote their results to the Colab runtime's local disk rather than Drive, so no
+# `model.pt` survived and the table produced at the time (13,630 rows, visible in
+# `colab/run_hgt_colab_executed.ipynb`) was lost with the runtime. Re-training that single run is
+# the only way to regenerate it.
+#
+# Everything about the model is inherited from the frozen config, so the hyperparameters, graph,
+# splits, pools and seed are identical to the original run. Only `paths.results` differs: output
+# goes to a SEPARATE directory so the committed results of the original 36 runs are never
+# overwritten. The re-run's own metrics are reported next to the original as a reproducibility
+# check — GPU training is not bit-reproducible, so the two will not match exactly.
+base: primekg_colab_eligible_capped_frozen.yaml
+
+paths:
+  results: /content/drive/MyDrive/pcgate/results/primekg_eligible_capped_rerun
+
+experiments:
+  settings: [random]          # only the setting the candidate table uses
+  models: [gated]
+  seeds: [0]
+  control_settings: []        # no controls: they are already done and committed
+  control_models: []
+
+candidates:
+  setting: random
+  model: gated
+  seed: 0
+  diseases: with_indication
+  top_k_per_disease: 10
+  report_top_n: 50            # the small extract that is committed
