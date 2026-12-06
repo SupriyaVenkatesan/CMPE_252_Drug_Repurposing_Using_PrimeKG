@@ -294,7 +294,14 @@ def cmd_candidates(cfg, args):
     df.insert(1, "setting", setting)
     out = Path(cfg["paths"]["results"]) / f"candidates_{mname}_{setting}.csv"
     df.to_csv(out, index=False)
+    # The full table is ~1 MB and stays a local artefact; a small top-N extract is committed so the
+    # report's candidate section is evidenced in the repository (see .gitignore).
+    top_n = c.get("report_top_n", 50)
+    top = df.head(top_n)
+    out_top = Path(cfg["paths"]["results"]) / f"candidates_top_{mname}_{setting}.csv"
+    top.to_csv(out_top, index=False)
     print(f"wrote {out}  ({len(df)} rows; computational hypotheses only - not validated)")
+    print(f"wrote {out_top}  (top {len(top)} by score, committed)")
     print(df.head(15).to_string(index=False))
 
 

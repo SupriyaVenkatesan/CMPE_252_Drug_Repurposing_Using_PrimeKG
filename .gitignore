@@ -16,16 +16,18 @@
 !/results/**/pool_diagnostic.csv
 !/results/**/profile*.csv
 !/results/**/metrics.json
-# Member 2: tuning record, gate analysis, explanation case study, frozen-config copies
+!/results/**/explanations.json
+# Member 2: tuning record, gate analysis, explanation case study
 !/results/**/tuning/trials.csv
 !/results/**/tuning/best.json
 !/results/**/gates/**/gates.md
 !/results/**/gates/**/gate_*.csv
 !/results/**/gates/**/gate_summary.json
-!/results/**/explanations.json
+!/results/**/candidates_top_*.csv
 # synthetic smoke-test output is never a result
 /results/synthetic*/
-# excluded by the rules above: model.pt (8 MB), candidates_*.csv (3 MB), run logs, history.csv
+# excluded by the rules above: model.pt (8 MB), the FULL candidates_*.csv (~1 MB each),
+# run logs, history.csv.  The small candidates_top_*.csv extracts are kept.
 
 # ---- Build artefacts ----
 pcgate_colab_bundle.zip

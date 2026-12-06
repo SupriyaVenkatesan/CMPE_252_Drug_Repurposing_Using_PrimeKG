@@ -20,7 +20,7 @@ with the non-Colab configs (`configs/primekg_eligible_*.yaml`).
 | `scripts/make_colab_bundle.py` | zip code + configs (+ processed data) for Colab | — |
 | `colab/build_hgt_notebook.py` → `colab/run_hgt_colab.ipynb` | GPU notebook for all Member 2 runs | Nov 23–26 |
 | `tests/test_member2_models.py` | 12 tests: every variant trains, gate = distribution over available relations, gate is pair-conditioned, uniform is not, param-matched within 5 %, override fallback, controls restore the model | Nov 15 |
-| `docs/report_member2.md` | related work, architecture, controls, explanations, limitations | Nov 29 |
+| `docs/report.md` (sections 1, 4, 6.4, 7) | related work, architecture, controls, explanations, limitations | Nov 29 |
 
 The model code itself (`HGTEncoder`, `RelationSummaries`, `GateDecoder`, `FlatDecoder`) is in
 `pcgate/models.py` and is shared with Member 1's pipeline.
@@ -83,7 +83,7 @@ git add configs/primekg_eligible_capped_frozen.yaml results/primekg_eligible
 git status        # check that no model.pt or candidates_*.csv is staged
 ```
 
-Then fill the **[fill: …]** tables in `docs/report_member2.md` from those files.
+Then fill the corresponding tables in `docs/report.md` from those files (Member 2's sections were merged into the single final report on Dec 6).
 
 ## 4. Reproducibility check (Dec 2)
 
