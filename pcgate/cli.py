@@ -115,6 +115,13 @@ def cmd_prepare(cfg, args):
                         "feature_dim": len(g.feature_names)}
         write_json(chk, _split_dir(cfg, setting) / "integrity_checks.json")
         man = read_json(_split_dir(cfg, setting) / "manifest.json")
+        # The split manifest and the check result are reportable deliverables ("saved split and
+        # leakage checks"), but they live under data/, which is never committed. Copy them into the
+        # results tree so the repository evidences the checks instead of only asserting them.
+        ev = Path(cfg["paths"]["results"]) / "splits" / setting
+        ev.mkdir(parents=True, exist_ok=True)
+        write_json(man, ev / "manifest.json")
+        write_json(chk, ev / "integrity_checks.json")
         print(f"[{setting}] train/val/test = {man['n_train']}/{man['n_val']}/{man['n_test']}  "
               f"test queries={man['test_queries']}  checks passed={chk['all_passed']}")
         all_ok &= chk["all_passed"]

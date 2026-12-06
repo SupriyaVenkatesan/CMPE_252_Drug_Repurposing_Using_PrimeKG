@@ -1,0 +1,19 @@
+{
+  "setting": "drug",
+  "seed": 0,
+  "n_train": 6523,
+  "n_val": 1462,
+  "n_test": 1403,
+  "n_heldout_drugs": 540,
+  "n_heldout_diseases": 0,
+  "val_queries": 681,
+  "test_queries": 640,
+  "val_ap_pairs": 16082,
+  "test_ap_pairs": 15433,
+  "test_candidate_universe": 270,
+  "pair_sha256": "f04e8ae4b50169587c374aa0f599621b1ffd58a09d172688b0f8929cb194aaed",
+  "val_pool_sha256": "ed37e377344bc0e085b7bbee7c1107bbf6e72b3d5c001ca72fd5083c57fc93dd",
+  "test_pool_sha256": "8e0d70a2578c5241cb06431c99d24ad80914da7416ff5b9dc5ed0c4d8127bc13",
+  "eligible_drugs_policy": "with_indication",
+  "n_drug_nodes": 7957
+}
