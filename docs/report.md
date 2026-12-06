@@ -195,6 +195,29 @@ Parameter counts (hidden 64): GraphSAGE 6,769,089; HGT 7,462,413; uniform 7,511,
 param_matched 7,541,249; gated 7,541,261. The parameter-matched model is within 12 parameters
 (< 0.001 %) of the gated model; the test suite requires < 5 % (`tests/test_member2_model.py`).
 
+### 4.7 Tuning and freezing
+
+Bounded search, identical for `hgt` and `gated` (proposal 9.2: at most four development
+configurations per model): learning rate ∈ {1e-3, 5e-4} × dropout ∈ {0.2, 0.4}, hidden 64,
+2 layers, 2 heads. Hidden 128 fits on the capped graph (12.5 GB peak on a T4) but doubles the
+training step time (4.1 s vs 2.1 s per step), so it was excluded for compute budget, not memory.
+Tuning used the disease-held-out **validation** pool, seed 0, selected by validation AP
+(`pcgate tune`). The selected values were frozen in `configs/primekg_eligible_capped_frozen.yaml`
+before any test evaluation. The controls inherit the gated model's values, so they differ from it
+only in the decoder.
+
+Selected configurations (`results/primekg_eligible_capped/tuning/best.json`; all eight trials in
+`tuning/trials.csv`):
+
+| model | lr | dropout | best val AP | val R@10 |
+|---|---|---|---|---|
+| hgt | 5e-4 | 0.4 | 0.2044 | 0.0541 |
+| gated | 1e-3 | 0.4 | 0.1351 | 0.0516 |
+
+Already on validation data the gated model was well below HGT (best of four configurations
+0.135 vs 0.204 AP) — the same ordering later seen on test, and decided before any test pool was
+touched.
+
 ## 5. Metrics
 
 Implemented in `pcgate/evaluate.py`; `tests/test_pipeline.py` checks them against hand-computed values.
@@ -292,16 +315,20 @@ Mean ± sd over three seeds; popularity is deterministic (one run).
 Paired differences (seeds matched one-to-one; popularity's single run is reused for each seed;
 CI = 95 % bootstrap over test diseases):
 
-| comparison | setting | mean ΔAP | ΔAP sign | mean ΔRecall@10 | 95 % CI ΔRecall@10 |
+| comparison | setting | ΔAP per seed | mean ΔAP | mean ΔRecall@10 | 95 % CI ΔRecall@10 |
 |---|---|---|---|---|---|
-| gated − HGT | random | **+0.245** | all + | +0.101 | **[+0.081, +0.123]** |
-| gated − HGT | drug | −0.010 | all − | −0.015 | **[−0.030, −0.001]** |
-| gated − HGT | disease | −0.043 | all − | −0.005 | [−0.016, +0.006] |
-| HGT − GraphSAGE | random | +0.006 | all + | +0.006 | [+0.002, +0.010] |
-| HGT − GraphSAGE | disease | +0.027 | all + | −0.017 | [−0.030, −0.004] |
-| HGT − popularity | disease | −0.155 | all − | −0.030 | [−0.046, −0.015] |
-| gated − popularity | disease | −0.197 | all − | −0.035 | [−0.053, −0.020] |
-| gated − popularity | random | +0.176 | all + | +0.108 | [+0.088, +0.128] |
+| gated − HGT | random | +0.2253, +0.2860, +0.2244 | **+0.245** | +0.101 | **[+0.081, +0.123]** |
+| gated − HGT | drug | −0.0107, −0.0096, −0.0101 | −0.010 | −0.015 | **[−0.030, −0.001]** |
+| gated − HGT | disease | −0.0459, −0.0378, −0.0442 | −0.043 | −0.005 | [−0.016, +0.006] |
+| gated − uniform | disease | −0.0010, −0.0229, −0.0174 | −0.014 | −0.015 | **[−0.025, −0.006]** |
+| gated − param_matched | disease | −0.0183, −0.0458, −0.0309 | −0.032 | −0.001 | [−0.015, +0.014] |
+| HGT − GraphSAGE | random | +0.0062, +0.0029, +0.0100 | +0.006 | +0.006 | [+0.002, +0.010] |
+| HGT − GraphSAGE | disease | +0.0705, +0.0049, +0.0053 | +0.027 | −0.017 | [−0.030, −0.004] |
+| HGT − popularity | disease | −0.1334, −0.1703, −0.1602 | −0.155 | −0.030 | [−0.046, −0.015] |
+| gated − popularity | disease | −0.1793, −0.2081, −0.2044 | −0.197 | −0.035 | [−0.053, −0.020] |
+| gated − popularity | random | +0.1655, +0.2111, +0.1515 | +0.176 | +0.108 | [+0.088, +0.128] |
+
+Every ΔAP above holds the same sign on all three seeds.
 
 Three readings:
 

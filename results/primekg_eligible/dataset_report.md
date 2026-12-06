@@ -104,3 +104,17 @@ The combined `gene/protein` type is kept as released (sanitised to `gene_protein
 | indication | 9388 | - | training partition only |
 
 Contraindication and off-label relations are never merged into indication labels.
+
+## Protocol this copy documents
+
+| setting | value |
+|---|---|
+| candidate pool | with_indication |
+| message-passing in-degree cap | none (full graph) |
+| indication-derived node features | True |
+| excluded relations | contraindication, off-label use |
+| split seed | 0 |
+
+The dataset statistics above are identical for every protocol; only the rows in this
+table differ. The cap affects message passing only — node features are computed from
+the full training graph, and labels and splits are untouched.
