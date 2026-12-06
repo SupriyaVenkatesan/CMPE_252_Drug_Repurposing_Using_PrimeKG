@@ -24,6 +24,9 @@
 !/results/**/gates/**/gate_*.csv
 !/results/**/gates/**/gate_summary.json
 !/results/**/candidates_top_*.csv
+# saved split manifests + leakage-check results (deliverable 3)
+!/results/**/splits/**/manifest.json
+!/results/**/splits/**/integrity_checks.json
 # synthetic smoke-test output is never a result
 /results/synthetic*/
 # excluded by the rules above: model.pt (8 MB), the FULL candidates_*.csv (~1 MB each),

@@ -124,6 +124,13 @@ The checks run twice: in `prepare`, and again at the start of `run` against the 
 actually being trained, because an ablation or a cap can change the graph after `prepare` wrote its
 result. `tests/test_pipeline.py` injects a leaked test pair and confirms check 2 fails.
 
+**Evidence.** `results/<protocol>/splits/<setting>/` holds the split manifest (pair, pool and
+entity-mapping hashes, partition sizes) and the check result for every setting, so the claim that
+the checks pass is verifiable from the repository rather than asserted. Under the primary protocol
+all three settings report `all_passed: true` over ten checks, including the two cap-specific ones:
+the uncapped feature graph carries no held-out indication copies (4a) and the capped graph is a
+per-relation subset of it (4b).
+
 **Training-time controls.** Unlabeled pairs are made by corrupting one endpoint, never land on a
 known indication from any partition, and never use a held-out drug or disease. While a training
 indication is scored, it and its reverse copy are removed from message passing for that batch.
