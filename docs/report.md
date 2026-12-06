@@ -479,11 +479,20 @@ results. Without the cap, HGT needs an estimated ~27 GiB per step and does not r
 
 `pcgate candidates` lists, per disease with a documented indication, the top-10 drugs that are not
 known indications in any partition, with source identifiers, score and, for gated models, the
-highest-weighted relation per endpoint. Lists are dominated by corticosteroids — hydrocortisone
-acetate, cortisone acetate, prednisolone, methylprednisolone and dexamethasone each appear for over
-1,000 diseases — the same strong-hub effect seen throughout. The highest-scoring GraphSAGE pair is
-corticosteroids for hypertension, which is pharmacologically implausible since corticosteroids can
-raise blood pressure. These are computational hypotheses only.
+highest-weighted relation per endpoint.
+
+**No candidate table is committed for the primary protocol.** The command needs a trained
+checkpoint, and no checkpoint from the 36 capped runs was retained (see Limitations). The table is
+reproducible — `pcgate candidates --config configs/primekg_eligible_capped_frozen.yaml --model
+gated` after re-training that run — but it is not evidenced in this repository and no claim here
+rests on it.
+
+What was observed on the tables that were produced, under the secondary uncapped protocol: lists
+are dominated by corticosteroids — hydrocortisone acetate, cortisone acetate, prednisolone,
+methylprednisolone and dexamethasone each appear for over 1,000 diseases — the same strong-hub
+effect seen throughout. The highest-scoring GraphSAGE pair is corticosteroids for hypertension,
+which is pharmacologically implausible since corticosteroids can raise blood pressure. These are
+computational hypotheses only.
 
 ## 7. Explanation case study (E5)
 
@@ -547,7 +556,7 @@ path does not mean the prediction is wrong.
 
 * **Early stopping on held-out entities.** Validation AP peaked within the first 1–10 epochs for every held-out run (gated disease seeds 1–2 at epoch 1), so some models are barely trained; on the random split gated models ran to the 100-epoch limit while HGT stopped after 22–31. The random-split comparison is therefore not compute-matched.
 * **Pair conditioning is weak where it was expected to help.** Measured directly (6.4) rather than assumed.
-* **Incomplete random-setting gate analysis.** The checkpoints of random-split gated seeds 1–2 were lost in a Google Drive sync failure (their metrics survived), so the random evaluation-time controls cover seed 0 only.
+* **No trained checkpoints were retained, and the models cannot be inspected.** None of the 36 capped runs left a `model.pt` behind: results were written to the Colab runtime's local disk, and only the files in the downloaded result archive — metrics, summaries, gate analysis, explanations — survived the runtime ending. The results directory on Drive holds 8 KB, with 14 GB free, so this was neither a quota nor a sync problem. Consequences: the random-split evaluation-time controls cover seed 0 only (run while that checkpoint still existed); no candidate table is committed for the primary protocol (6.8); and `explain`, `gates` and `candidates` cannot be re-run without re-training. Every reported number comes from a committed result file and is unaffected. Avoiding this needs one change: point `paths.results` at Drive for the whole run, or copy checkpoints there before the runtime ends.
 * **Evaluation-time controls** perturb a model trained with the real gate; they show reliance, not what a model trained without pair conditioning would learn (the trained `uniform` control covers that).
 * **Explanations** are perturbation-based on ten pairs; they describe model reliance, not mechanism, and path availability is biased toward well-studied entities.
 
