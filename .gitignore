@@ -17,7 +17,13 @@
 !/results/**/profile*.csv
 !/results/**/metrics.json
 !/results/**/explanations.json
+<<<<<<< Updated upstream
 # excluded by the rules above: model.pt (8 MB), candidates_*.csv (3 MB), run logs, history.csv
+=======
+!/results/**/candidates_top_*.csv
+# excluded by the rules above: model.pt (8 MB), the FULL candidates_*.csv (~1 MB each),
+# run logs, history.csv.  The small candidates_top_*.csv extracts are kept.
+>>>>>>> Stashed changes
 
 # ---- Build artefacts ----
 pcgate_colab_bundle.zip
