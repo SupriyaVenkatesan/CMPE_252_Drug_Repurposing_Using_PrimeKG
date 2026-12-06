@@ -195,6 +195,29 @@ Parameter counts (hidden 64): GraphSAGE 6,769,089; HGT 7,462,413; uniform 7,511,
 param_matched 7,541,249; gated 7,541,261. The parameter-matched model is within 12 parameters
 (< 0.001 %) of the gated model; the test suite requires < 5 % (`tests/test_member2_model.py`).
 
+### 4.7 Tuning and freezing
+
+Bounded search, identical for `hgt` and `gated` (proposal 9.2: at most four development
+configurations per model): learning rate ∈ {1e-3, 5e-4} × dropout ∈ {0.2, 0.4}, hidden 64,
+2 layers, 2 heads. Hidden 128 fits on the capped graph (12.5 GB peak on a T4) but doubles the
+training step time (4.1 s vs 2.1 s per step), so it was excluded for compute budget, not memory.
+Tuning used the disease-held-out **validation** pool, seed 0, selected by validation AP
+(`pcgate tune`). The selected values were frozen in `configs/primekg_eligible_capped_frozen.yaml`
+before any test evaluation. The controls inherit the gated model's values, so they differ from it
+only in the decoder.
+
+Selected configurations (`results/primekg_eligible_capped/tuning/best.json`; all eight trials in
+`tuning/trials.csv`):
+
+| model | lr | dropout | best val AP | val R@10 |
+|---|---|---|---|---|
+| hgt | 5e-4 | 0.4 | 0.2044 | 0.0541 |
+| gated | 1e-3 | 0.4 | 0.1351 | 0.0516 |
+
+Already on validation data the gated model was well below HGT (best of four configurations
+0.135 vs 0.204 AP) — the same ordering later seen on test, and decided before any test pool was
+touched.
+
 ## 5. Metrics
 
 Implemented in `pcgate/evaluate.py`; `tests/test_pipeline.py` checks them against hand-computed values.
@@ -292,16 +315,20 @@ Mean ± sd over three seeds; popularity is deterministic (one run).
 Paired differences (seeds matched one-to-one; popularity's single run is reused for each seed;
 CI = 95 % bootstrap over test diseases):
 
-| comparison | setting | mean ΔAP | ΔAP sign | mean ΔRecall@10 | 95 % CI ΔRecall@10 |
+| comparison | setting | ΔAP per seed | mean ΔAP | mean ΔRecall@10 | 95 % CI ΔRecall@10 |
 |---|---|---|---|---|---|
-| gated − HGT | random | **+0.245** | all + | +0.101 | **[+0.081, +0.123]** |
-| gated − HGT | drug | −0.010 | all − | −0.015 | **[−0.030, −0.001]** |
-| gated − HGT | disease | −0.043 | all − | −0.005 | [−0.016, +0.006] |
-| HGT − GraphSAGE | random | +0.006 | all + | +0.006 | [+0.002, +0.010] |
-| HGT − GraphSAGE | disease | +0.027 | all + | −0.017 | [−0.030, −0.004] |
-| HGT − popularity | disease | −0.155 | all − | −0.030 | [−0.046, −0.015] |
-| gated − popularity | disease | −0.197 | all − | −0.035 | [−0.053, −0.020] |
-| gated − popularity | random | +0.176 | all + | +0.108 | [+0.088, +0.128] |
+| gated − HGT | random | +0.2253, +0.2860, +0.2244 | **+0.245** | +0.101 | **[+0.081, +0.123]** |
+| gated − HGT | drug | −0.0107, −0.0096, −0.0101 | −0.010 | −0.015 | **[−0.030, −0.001]** |
+| gated − HGT | disease | −0.0459, −0.0378, −0.0442 | −0.043 | −0.005 | [−0.016, +0.006] |
+| gated − uniform | disease | −0.0010, −0.0229, −0.0174 | −0.014 | −0.015 | **[−0.025, −0.006]** |
+| gated − param_matched | disease | −0.0183, −0.0458, −0.0309 | −0.032 | −0.001 | [−0.015, +0.014] |
+| HGT − GraphSAGE | random | +0.0062, +0.0029, +0.0100 | +0.006 | +0.006 | [+0.002, +0.010] |
+| HGT − GraphSAGE | disease | +0.0705, +0.0049, +0.0053 | +0.027 | −0.017 | [−0.030, −0.004] |
+| HGT − popularity | disease | −0.1334, −0.1703, −0.1602 | −0.155 | −0.030 | [−0.046, −0.015] |
+| gated − popularity | disease | −0.1793, −0.2081, −0.2044 | −0.197 | −0.035 | [−0.053, −0.020] |
+| gated − popularity | random | +0.1655, +0.2111, +0.1515 | +0.176 | +0.108 | [+0.088, +0.128] |
+
+Every ΔAP above holds the same sign on all three seeds.
 
 Three readings:
 
@@ -452,11 +479,20 @@ results. Without the cap, HGT needs an estimated ~27 GiB per step and does not r
 
 `pcgate candidates` lists, per disease with a documented indication, the top-10 drugs that are not
 known indications in any partition, with source identifiers, score and, for gated models, the
-highest-weighted relation per endpoint. Lists are dominated by corticosteroids — hydrocortisone
-acetate, cortisone acetate, prednisolone, methylprednisolone and dexamethasone each appear for over
-1,000 diseases — the same strong-hub effect seen throughout. The highest-scoring GraphSAGE pair is
-corticosteroids for hypertension, which is pharmacologically implausible since corticosteroids can
-raise blood pressure. These are computational hypotheses only.
+highest-weighted relation per endpoint.
+
+**No candidate table is committed for the primary protocol.** The command needs a trained
+checkpoint, and no checkpoint from the 36 capped runs was retained (see Limitations). The table is
+reproducible — `pcgate candidates --config configs/primekg_eligible_capped_frozen.yaml --model
+gated` after re-training that run — but it is not evidenced in this repository and no claim here
+rests on it.
+
+What was observed on the tables that were produced, under the secondary uncapped protocol: lists
+are dominated by corticosteroids — hydrocortisone acetate, cortisone acetate, prednisolone,
+methylprednisolone and dexamethasone each appear for over 1,000 diseases — the same strong-hub
+effect seen throughout. The highest-scoring GraphSAGE pair is corticosteroids for hypertension,
+which is pharmacologically implausible since corticosteroids can raise blood pressure. These are
+computational hypotheses only.
 
 ## 7. Explanation case study (E5)
 
@@ -520,7 +556,7 @@ path does not mean the prediction is wrong.
 
 * **Early stopping on held-out entities.** Validation AP peaked within the first 1–10 epochs for every held-out run (gated disease seeds 1–2 at epoch 1), so some models are barely trained; on the random split gated models ran to the 100-epoch limit while HGT stopped after 22–31. The random-split comparison is therefore not compute-matched.
 * **Pair conditioning is weak where it was expected to help.** Measured directly (6.4) rather than assumed.
-* **Incomplete random-setting gate analysis.** The checkpoints of random-split gated seeds 1–2 were lost in a Google Drive sync failure (their metrics survived), so the random evaluation-time controls cover seed 0 only.
+* **No trained checkpoints were retained, and the models cannot be inspected.** None of the 36 capped runs left a `model.pt` behind: results were written to the Colab runtime's local disk, and only the files in the downloaded result archive — metrics, summaries, gate analysis, explanations — survived the runtime ending. The results directory on Drive holds 8 KB, with 14 GB free, so this was neither a quota nor a sync problem. Consequences: the random-split evaluation-time controls cover seed 0 only (run while that checkpoint still existed); no candidate table is committed for the primary protocol (6.8); and `explain`, `gates` and `candidates` cannot be re-run without re-training. Every reported number comes from a committed result file and is unaffected. Avoiding this needs one change: point `paths.results` at Drive for the whole run, or copy checkpoints there before the runtime ends.
 * **Evaluation-time controls** perturb a model trained with the real gate; they show reliance, not what a model trained without pair conditioning would learn (the trained `uniform` control covers that).
 * **Explanations** are perturbation-based on ten pairs; they describe model reliance, not mechanism, and path availability is biased toward well-studied entities.
 

@@ -28,11 +28,16 @@ def _md_table(df: pd.DataFrame) -> str:
 
 
 # ============================================================================ Week 1
-def schema_report(raw_csv: str, processed: str, out_dir: str | None = None) -> str:
+def schema_report(raw_csv: str, processed: str, out_dir: str | None = None,
+                  data_cfg: dict | None = None) -> str:
     """Write the dataset pin / schema / usage-terms report.
 
     Writes to `out_dir` (the results directory) rather than next to the processed data, which
     is gitignored — this is a reportable deliverable and needs to reach the repository.
+
+    `data_cfg` records which protocol this copy belongs to (candidate pool, degree cap, feature
+    policy). The dataset itself is identical across protocols, so without it each results folder
+    would hold a byte-identical file and a reader could not tell which run it documents.
     """
     processed = Path(processed)
     audit = read_json(processed / "audit.json")
@@ -90,6 +95,18 @@ def schema_report(raw_csv: str, processed: str, out_dir: str | None = None) -> s
         L.append(f"| {r} | {n} | {ov} | no (treatment-label proxy) |")
     L.append(f"| indication | {audit['unique_indication_pairs']} | - | training partition only |")
     L += ["", "Contraindication and off-label relations are never merged into indication labels.", ""]
+    if data_cfg is not None:
+        cap = data_cfg.get("max_in_degree")
+        L += ["## Protocol this copy documents", "",
+              "| setting | value |", "|---|---|",
+              f"| candidate pool | {data_cfg.get('eligible_drugs', 'all')} |",
+              f"| message-passing in-degree cap | {str(cap) + ' per node per relation' if cap else 'none (full graph)'} |",
+              f"| indication-derived node features | {data_cfg.get('indication_degree_feature', True)} |",
+              f"| excluded relations | {', '.join(data_cfg.get('exclude_relations', [])) or 'none'} |",
+              f"| split seed | {data_cfg.get('split_seed', 0)} |", "",
+              "The dataset statistics above are identical for every protocol; only the rows in this",
+              "table differ. The cap affects message passing only — node features are computed from",
+              "the full training graph, and labels and splits are untouched.", ""]
     out = Path(out_dir or processed) / "dataset_report.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(L), encoding="utf-8")
