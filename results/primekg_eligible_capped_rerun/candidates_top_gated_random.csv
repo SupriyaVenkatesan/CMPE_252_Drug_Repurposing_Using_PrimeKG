@@ -1,0 +1,51 @@
+model,setting,disease,disease_id,rank,drug,drug_id,score,top_drug_relation,top_drug_weight,top_disease_relation,top_disease_weight
+gated,random,juvenile arthritis due to defect in LACC1,32920,1,Doxorubicin,DB00997,0.9993401169776917,rev_indication,0.8052008152008057,indication,0.7915523052215576
+gated,random,contact dermatitis,5480,1,Doxorubicin,DB00997,0.9993237257003784,rev_indication,0.835913896560669,indication,0.8606564998626709
+gated,random,hereditary breast ovarian cancer syndrome,3582,1,Gilteritinib,DB12141,0.9992368221282959,rev_indication,0.9038296937942505,indication,0.8509731888771057
+gated,random,intrinsic asthma,4765,1,Doxorubicin,DB00997,0.9992208480834961,rev_indication,0.8261192440986633,indication,0.8059020042419434
+gated,random,spondyloarthropathy,5095_43377,1,Doxorubicin,DB00997,0.9991841912269592,rev_indication,0.8091264367103577,indication,0.8253701329231262
+gated,random,allergic asthma,4784,1,Doxorubicin,DB00997,0.9991793036460876,rev_indication,0.8227854371070862,indication,0.7985525727272034
+gated,random,juvenile idiopathic arthritis,11429_19433,1,Doxorubicin,DB00997,0.9991694688796997,rev_indication,0.7936480045318604,indication,0.7417749166488647
+gated,random,juvenile arthritis due to defect in LACC1,32920,2,Belotecan,DB12459,0.9991362690925598,rev_indication,0.8826273679733276,indication,0.7350379824638367
+gated,random,pediatric systemic lupus erythematosus,19725,1,Doxorubicin,DB00997,0.9990990161895752,rev_indication,0.8365885615348816,indication,0.7624660730361938
+gated,random,"dermatitis, atopic",11292,1,Doxorubicin,DB00997,0.9990893602371216,rev_indication,0.8281491994857788,indication,0.7781172394752502
+gated,random,hereditary breast ovarian cancer syndrome,3582,2,Quizartinib,DB12874,0.9990341663360596,rev_indication,0.9479084610939026,indication,0.8051064610481262
+gated,random,occupational dermatitis,6589,1,Doxorubicin,DB00997,0.9990149736404419,rev_indication,0.8384475111961365,indication,0.7755270600318909
+gated,random,psoriasis,5083,1,Doxorubicin,DB00997,0.9990058541297913,rev_indication,0.8271734118461609,indication,0.8329203128814697
+gated,random,hereditary breast ovarian cancer syndrome,3582,3,Aldesleukin,DB00041,0.998995840549469,rev_indication,0.9050222635269165,indication,0.8454470634460449
+gated,random,systemic lupus erythematosus (disease),7915,1,Doxorubicin,DB00997,0.9989622831344604,rev_indication,0.817748486995697,indication,0.7975266575813293
+gated,random,primary cutaneous T-cell lymphoma,15758,1,Doxorubicin,DB00997,0.9989205598831177,rev_indication,0.8206029534339905,indication,0.8401350378990173
+gated,random,Diamond-Blackfan anemia,14394_13217_32668_12529_32669_44309_12937_13216_13964_12938_12925_7110_14245_12924_60662_32670_44310_12939_15253_11636,1,Doxorubicin,DB00997,0.9988871216773987,rev_indication,0.8211145401000977,indication,0.8121249079704285
+gated,random,"leukemia, lymphocytic, susceptibility to",13108_7190_12318_12934_12935_12936_13109,1,Belotecan,DB12459,0.9988693594932556,rev_indication,0.888190746307373,indication,0.77192223072052
+gated,random,rheumatoid arthritis,8383,1,Doxorubicin,DB00997,0.9988617897033691,rev_indication,0.7814980149269104,indication,0.5130953192710876
+gated,random,juvenile arthritis due to defect in LACC1,32920,3,Cisplatin,DB00515,0.9988501071929932,rev_indication,0.8681074380874634,indication,0.8277037143707275
+gated,random,juvenile arthritis due to defect in LACC1,32920,4,Rucaparib,DB12332,0.9988387227058411,rev_indication,0.9156864285469055,indication,0.830786406993866
+gated,random,juvenile arthritis due to defect in LACC1,32920,5,Olaparib,DB09074,0.9988356232643127,rev_indication,0.9073630571365356,indication,0.8313320279121399
+gated,random,juvenile arthritis due to defect in LACC1,32920,6,Paclitaxel,DB01229,0.9988157749176025,rev_indication,0.8750993013381958,indication,0.8277472257614136
+gated,random,spondyloarthropathy,5095_43377,2,Belotecan,DB12459,0.998807430267334,rev_indication,0.8817501068115234,indication,0.7322782874107361
+gated,random,intrinsic asthma,4765,2,Belotecan,DB12459,0.99880051612854,rev_indication,0.893265426158905,indication,0.712317943572998
+gated,random,asthma,4979,1,Doxorubicin,DB00997,0.9987861514091492,rev_indication,0.7879959940910339,indication,0.631323516368866
+gated,random,Crohn disease,5011_5535,1,Doxorubicin,DB00997,0.9987514019012451,rev_indication,0.8195537328720093,indication,0.8303698301315308
+gated,random,juvenile idiopathic arthritis,11429_19433,2,Belotecan,DB12459,0.9987491369247437,rev_indication,0.8726840019226074,indication,0.6458475589752197
+gated,random,allergic asthma,4784,2,Belotecan,DB12459,0.9987311959266663,rev_indication,0.8905722498893738,indication,0.6940515637397766
+gated,random,hereditary breast ovarian cancer syndrome,3582,4,Gemtuzumab ozogamicin,DB00056,0.9987264275550842,rev_indication,0.8918874263763428,indication,0.8396201729774475
+gated,random,juvenile idiopathic arthritis,11429_19433,3,Olaparib,DB09074,0.9987207055091858,rev_indication,0.9014187455177307,indication,0.8026268482208252
+gated,random,juvenile arthritis due to defect in LACC1,32920,7,Gilteritinib,DB12141,0.9987202882766724,rev_indication,0.9149627089500427,indication,0.8300541043281555
+gated,random,hereditary breast ovarian cancer syndrome,3582,5,Midostaurin,DB06595,0.9987019300460815,rev_indication,0.9204744696617126,indication,0.8488428592681885
+gated,random,juvenile idiopathic arthritis,11429_19433,4,Rucaparib,DB12332,0.9986997842788696,rev_indication,0.912800669670105,indication,0.801882266998291
+gated,random,obsolete Hodgkin's granuloma,4632,1,Belotecan,DB12459,0.9986668825149536,rev_indication,0.8990586996078491,indication,0.916109025478363
+gated,random,inflammatory bowel disease,9960_12845_33643_11471_12831_12875_12941_13153_8617_54849_5265_12832_12610_12840_11087_11521_11661_11699_11700_11701_12040_12829_12837_12838_12841_12852_12886_12887_12940_12973_13012,1,Doxorubicin,DB00997,0.9986667633056641,rev_indication,0.7864213585853577,indication,0.6981399059295654
+gated,random,juvenile arthritis due to defect in LACC1,32920,8,Quizartinib,DB12874,0.9986627101898193,rev_indication,0.9348289370536804,indication,0.762852668762207
+gated,random,hereditary breast ovarian cancer syndrome,3582,6,Ivosidenib,DB14568,0.9986573457717896,rev_indication,0.9204584360122681,indication,0.8357015252113342
+gated,random,atopic eczema,4980,1,Doxorubicin,DB00997,0.9986421465873718,rev_indication,0.8043461441993713,indication,0.7970218062400818
+gated,random,Crohn's colitis,5532,1,Doxorubicin,DB00997,0.9986349940299988,rev_indication,0.814287006855011,indication,0.8496904373168945
+gated,random,juvenile arthritis due to defect in LACC1,32920,9,Carboplatin,DB00958,0.998607337474823,rev_indication,0.8693598508834839,indication,0.8285658955574036
+gated,random,juvenile arthritis due to defect in LACC1,32920,10,Gemcitabine,DB00441,0.998582124710083,rev_indication,0.8800824284553528,indication,0.8290786743164062
+gated,random,juvenile idiopathic arthritis,11429_19433,5,Cisplatin,DB00515,0.9985820055007935,rev_indication,0.8662580251693726,indication,0.7966399192810059
+gated,random,spondyloarthropathy,5095_43377,3,Olaparib,DB09074,0.9985790252685547,rev_indication,0.9087857604026794,indication,0.8627343773841858
+gated,random,intrinsic asthma,4765,3,Olaparib,DB09074,0.9985587000846863,rev_indication,0.9172659516334534,indication,0.8446822762489319
+gated,random,allergic asthma,4784,3,Olaparib,DB09074,0.9985448122024536,rev_indication,0.9158276915550232,indication,0.8475695848464966
+gated,random,intrinsic asthma,4765,4,Paclitaxel,DB01229,0.9985431432723999,rev_indication,0.885241687297821,indication,0.8293424248695374
+gated,random,"leukemia, lymphocytic, susceptibility to",13108_7190_12318_12934_12935_12936_13109,2,Olaparib,DB09074,0.9985356330871582,rev_indication,0.9134673476219177,indication,0.8467586040496826
+gated,random,juvenile idiopathic arthritis,11429_19433,6,Paclitaxel,DB01229,0.9985281229019165,rev_indication,0.8691917657852173,indication,0.7964317798614502
+gated,random,juvenile idiopathic arthritis,11429_19433,7,Gilteritinib,DB12141,0.9985197186470032,rev_indication,0.9127132892608643,indication,0.8012968301773071

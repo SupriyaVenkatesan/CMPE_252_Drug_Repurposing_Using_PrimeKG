@@ -488,18 +488,55 @@ results. Without the cap, HGT needs an estimated ~27 GiB per step and does not r
 known indications in any partition, with source identifiers, score and, for gated models, the
 highest-weighted relation per endpoint.
 
-**No candidate table is committed for the primary protocol.** The command needs a trained
-checkpoint, and no checkpoint from the 36 capped runs was retained (see Limitations). The table is
-reproducible — `pcgate candidates --config configs/primekg_eligible_capped_frozen.yaml --model
-gated` after re-training that run — but it is not evidenced in this repository and no claim here
-rests on it.
+**Provenance.** No checkpoint from the 36 capped runs was retained (see Limitations), so the table
+could not be extracted from the runs in §6.3. It was produced by re-training one run — random
+setting, gated model, seed 0 — under `configs/primekg_colab_eligible_capped_rerun.yaml`, which
+inherits every hyperparameter, split and pool from the frozen capped config and differs only in its
+output directory. Artefacts are in `results/primekg_eligible_capped_rerun/`; the committed table is
+`candidates_top_gated_random.csv`, the top 50 by score of 13,630 generated rows.
 
-What was observed on the tables that were produced, under the secondary uncapped protocol: lists
-are dominated by corticosteroids — hydrocortisone acetate, cortisone acetate, prednisolone,
-methylprednisolone and dexamethasone each appear for over 1,000 diseases — the same strong-hub
-effect seen throughout. The highest-scoring GraphSAGE pair is corticosteroids for hypertension,
-which is pharmacologically implausible since corticosteroids can raise blood pressure. These are
-computational hypotheses only.
+**The re-run does not reproduce the original run exactly.**
+
+| metric | original seed 0 | re-run | difference |
+|---|---|---|---|
+| AP | 0.5260 | 0.4911 | −0.0348 |
+| Recall@10 | 0.2394 | 0.2086 | −0.0308 |
+| AUROC | 0.7790 | 0.7749 | −0.0041 |
+| NDCG@10 | 0.1793 | 0.1485 | −0.0308 |
+| epochs run | 100 | 82 | −18 |
+
+The evaluation protocol is identical: both runs report 1,408 test pairs, 643 evaluable diseases, a
+mean candidate pool of 1,791.5 and 7,541,261 parameters. The gap is training nondeterminism, and
+its mechanism is visible in the two validation histories. The original run was still improving when
+it reached the 100-epoch limit — its best validation AP was recorded at epoch 100 (0.5108) — while
+the re-run's validation peaked at epoch 72 (0.4763) and early stopping fired at epoch 82 under
+patience 10. The original therefore trained eighteen epochs past the point where the re-run
+stopped. This is the training-length confound already reported in §6.3 and §8, now measured: a
+single seed of this configuration carries a run-to-run spread of roughly 0.03 AP. That spread is
+smaller than the seed spread in §6.3 (0.512–0.572 AP across three seeds), so the comparisons there
+are unaffected, but no single-seed number from this configuration should be read to three decimals.
+
+**What the table shows.** The 50 rows come from 22 diseases and concentrate on a few high-degree
+cytotoxic and targeted oncology agents: Doxorubicin appears 19 times, Belotecan 7, Olaparib 6. The
+diseases they are paired with are predominantly inflammatory and autoimmune — juvenile idiopathic
+arthritis, atopic dermatitis, allergic and intrinsic asthma, systemic lupus erythematosus,
+psoriasis, Crohn disease — so the head of the ranking matches broad-spectrum oncology drugs to
+immune-mediated conditions. Scores span 0.99852 to 0.99934, a range of 0.0008, so the ordering
+within the top 50 is not meaningfully discriminative. The gate adds nothing at the head either:
+all 50 rows have `rev_indication` as their highest-weighted drug-side relation and `indication` as
+their highest-weighted disease-side relation, meaning the model leans on the indication relation
+itself rather than on mechanism-bearing relations such as `drug_protein` or `disease_protein`. This
+is the hub effect seen throughout the results, and it is why we do not read these pairs as
+pharmacological suggestions.
+
+The tables produced earlier under the secondary uncapped protocol showed the same failure mode with
+a different drug class: lists were dominated by corticosteroids — hydrocortisone acetate, cortisone
+acetate, prednisolone, methylprednisolone and dexamethasone each appeared for over 1,000 diseases —
+and the highest-scoring GraphSAGE pair was corticosteroids for hypertension, which is
+pharmacologically implausible since corticosteroids can raise blood pressure.
+
+These are computational hypotheses only. None has been validated, and no claim elsewhere in this
+report rests on them.
 
 ## 7. Explanation case study (E5)
 
@@ -563,7 +600,7 @@ path does not mean the prediction is wrong.
 
 * **Early stopping on held-out entities.** Validation AP peaked within the first 1–10 epochs for every held-out run (gated disease seeds 1–2 at epoch 1), so some models are barely trained; on the random split gated models ran to the 100-epoch limit while HGT stopped after 22–31. The random-split comparison is therefore not compute-matched.
 * **Pair conditioning is weak where it was expected to help.** Measured directly (6.4) rather than assumed.
-* **No trained checkpoints were retained, and the models cannot be inspected.** None of the 36 capped runs left a `model.pt` behind: results were written to the Colab runtime's local disk, and only the files in the downloaded result archive — metrics, summaries, gate analysis, explanations — survived the runtime ending. The results directory on Drive holds 8 KB, with 14 GB free, so this was neither a quota nor a sync problem. Consequences: the random-split evaluation-time controls cover seed 0 only (run while that checkpoint still existed); no candidate table is committed for the primary protocol (6.8); and `explain`, `gates` and `candidates` cannot be re-run without re-training. Every reported number comes from a committed result file and is unaffected. Avoiding this needs one change: point `paths.results` at Drive for the whole run, or copy checkpoints there before the runtime ends.
+* **No trained checkpoints were retained, and the models cannot be inspected.** None of the 36 capped runs left a `model.pt` behind: results were written to the Colab runtime's local disk, and only the files in the downloaded result archive — metrics, summaries, gate analysis, explanations — survived the runtime ending. The results directory on Drive holds 8 KB, with 14 GB free, so this was neither a quota nor a sync problem. Consequences: the random-split evaluation-time controls cover seed 0 only (run while that checkpoint still existed); the candidate table for the primary protocol had to be regenerated by re-training seed 0 rather than taken from the reported run, which cost a further 23 minutes of GPU time and produced a run 0.035 AP below the original (6.8); and `explain` and `gates` cannot be re-run on the reported checkpoints at all. Every reported number comes from a committed result file and is unaffected. Avoiding this needs one change: point `paths.results` at Drive for the whole run, or copy checkpoints there before the runtime ends.
 * **Evaluation-time controls** perturb a model trained with the real gate; they show reliance, not what a model trained without pair conditioning would learn (the trained `uniform` control covers that).
 * **Explanations** are perturbation-based on ten pairs; they describe model reliance, not mechanism, and path availability is biased toward well-studied entities.
 

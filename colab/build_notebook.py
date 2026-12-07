@@ -35,6 +35,7 @@ then continue; finished runs are skipped automatically, so nothing is duplicated
 ("md", "## 2. Mount Drive and unpack the bundle\n\nRe-run this after uploading a new bundle, otherwise the old code stays in `/content`."),
 ("code", """from google.colab import drive
 drive.mount('/content/drive')
+%cd /content
 !rm -rf /content/pcgate && mkdir -p /content/pcgate
 !unzip -q /content/drive/MyDrive/pcgate_colab_bundle.zip -d /content/pcgate
 %cd /content/pcgate
