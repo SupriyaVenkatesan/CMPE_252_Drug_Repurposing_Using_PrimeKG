@@ -49,6 +49,7 @@ REPO = 'https://github.com/SupriyaVenkatesan/CMPE_252_Drug_Repurposing_Using_Pri
 USE_BUNDLE = False
 from google.colab import drive
 drive.mount('/content/drive')
+%cd /content
 !rm -rf /content/pcgate
 if USE_BUNDLE:
     !mkdir -p /content/pcgate && unzip -q /content/drive/MyDrive/pcgate_colab_bundle.zip -d /content/pcgate
